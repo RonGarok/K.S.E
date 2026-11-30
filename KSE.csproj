@@ -1,0 +1,46 @@
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" Condition="false" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{8E7F31D5-93B4-49CB-8C7A-2E8E2DAD8E12}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>KSE</RootNamespace>
+    <AssemblyName>KSE</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion>
+    <OutputPath>GameData\KSE\Plugins\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <DebugType>portable</DebugType>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <PropertyGroup>
+    <KSPDir Condition="'$(KSPDir)' == '' and '$(KSP_DIR)' != ''">$(KSP_DIR)</KSPDir>
+    <KSPManagedDir Condition="'$(KSPManagedDir)' == ''">$(KSPDir)\KSP_x64_Data\Managed</KSPManagedDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(KSPManagedDir)\Assembly-CSharp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(KSPManagedDir)\UnityEngine.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(KSPManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Source\Core\KSEScenario.cs" />
+    <Compile Include="Source\Core\KSEBootstrap.cs" />
+    <Compile Include="Source\Data\CompanyRecord.cs" />
+    <Compile Include="Source\Data\SatelliteRecord.cs" />
+    <Compile Include="Source\Data\KSESaveData.cs" />
+    <Compile Include="Source\UI\KSEWindow.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
