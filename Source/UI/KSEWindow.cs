@@ -1,17 +1,19 @@
 using System;
 using System.Linq;
 using KSE.Data;
+using KSE.Services;
 using UnityEngine;
 
 namespace KSE
 {
     public sealed class KSEWindow
     {
-        private Rect rect = new Rect(30f, 90f, 430f, 470f);
+        private Rect rect = new Rect(30f, 90f, 520f, 560f);
         private bool visible;
         private string satelliteName = string.Empty;
         private SatelliteRole selectedRole = SatelliteRole.Communications;
         private Vector2 scroll;
+        private string statusMessage = "Market data loaded.";
 
         public void Draw()
         {
@@ -19,7 +21,6 @@ namespace KSE
                 visible = !visible;
 
             if (!visible) return;
-
             rect = GUI.Window(741203, rect, DrawWindow, "Kerbal Space Economy");
         }
 
@@ -28,7 +29,7 @@ namespace KSE
             KSEScenario scenario = KSEScenario.Instance;
             if (scenario == null)
             {
-                GUILayout.Label("K.S.E. save data is not available in this scene yet.");
+                GUILayout.Label("K.S.E. career data is not available in this scene.");
                 GUI.DragWindow();
                 return;
             }
@@ -37,24 +38,42 @@ namespace KSE
             KSESaveData data = scenario.Data;
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Companies", GUILayout.Width(100f));
-            GUILayout.Label(data.Companies.Count.ToString());
-            GUILayout.Label("Tracked satellites", GUILayout.Width(130f));
-            GUILayout.Label(data.Satellites.Count.ToString());
+            GUILayout.Label("Companies: " + data.Companies.Count);
+            GUILayout.Label("Tracked spacecraft: " + data.Satellites.Count);
             GUILayout.EndHorizontal();
 
+            GUILayout.Label("Market ledger: " + MarketService.GetLedgerBalance(data).ToString("N0") + " funds");
             GUILayout.Space(8f);
-            GUILayout.Label("Companies currently in the market");
-            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(110f));
-            foreach (CompanyRecord company in data.Companies)
+            GUILayout.Label("Contract offers");
+
+            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(205f));
+            foreach (MarketContractRecord contract in data.MarketContracts)
             {
+                CompanyRecord company = data.Companies.FirstOrDefault(c => c.Id == contract.CompanyId);
+                GUILayout.BeginVertical(GUI.skin.box);
+                GUILayout.Label(contract.Title + "  [" + contract.Status + "]");
+                GUILayout.Label((company == null ? "Independent client" : company.Name) +
+                    "  |  " + contract.Category);
+                GUILayout.Label(contract.Description, GUILayout.Height(34f));
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(company.Name, GUILayout.Width(190f));
-                GUILayout.Label(company.Sector, GUILayout.Width(130f));
-                GUILayout.Label(company.Budget.ToString("N0") + " funds");
+                GUILayout.Label("Reward: " + contract.Reward.ToString("N0") +
+                    "  |  Advance: " + contract.Advance.ToString("N0"));
+                if (contract.Status == MarketContractStatus.Offered && GUILayout.Button("Accept", GUILayout.Width(75f)))
+                {
+                    bool accepted = MarketService.Accept(data, contract.Id, CurrentUniversalTime());
+                    statusMessage = accepted
+                        ? "Contract accepted. The advance is recorded in the K.S.E. ledger."
+                        : "This offer could not be accepted.";
+                }
                 GUILayout.EndHorizontal();
+                GUILayout.EndVertical();
             }
             GUILayout.EndScrollView();
+
+            GUILayout.Space(8f);
+            GUILayout.Label("Companies");
+            foreach (CompanyRecord company in data.Companies)
+                GUILayout.Label(company.Name + " — " + company.Sector);
 
             GUILayout.Space(8f);
             GUILayout.Label("Register an active vessel as a tracked spacecraft");
@@ -62,22 +81,20 @@ namespace KSE
             selectedRole = (SatelliteRole)GUILayout.SelectionGrid((int)selectedRole,
                 Enum.GetNames(typeof(SatelliteRole)), 3);
 
+            GUI.enabled = HighLogic.LoadedSceneIsFlight && FlightGlobals.ActiveVessel != null;
             if (GUILayout.Button("Register active vessel"))
                 RegisterActiveVessel(data);
-
-            GUILayout.Space(8f);
-            GUILayout.Label("Tracked spacecraft");
-            foreach (SatelliteRecord satellite in data.Satellites.ToList())
-            {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label(satellite.VesselName + " — " + satellite.Role, GUILayout.Width(285f));
-                GUILayout.Label(satellite.Operational ? "Operational" : "Inactive");
-                GUILayout.EndHorizontal();
-            }
+            GUI.enabled = true;
 
             GUILayout.Space(6f);
-            GUILayout.Label("Early development build. Registration is currently manual.");
+            GUILayout.Label(statusMessage);
+            GUILayout.Label("Development build: accepted offers are recorded locally; objectives and payouts are not wired into KSP contracts yet.");
             GUI.DragWindow();
+        }
+
+        private static double CurrentUniversalTime()
+        {
+            return Planetarium.GetUniversalTime();
         }
 
         private void RegisterActiveVessel(KSESaveData data)
@@ -85,14 +102,14 @@ namespace KSE
             Vessel vessel = FlightGlobals.ActiveVessel;
             if (vessel == null)
             {
-                Debug.LogWarning("[KSE] No active vessel is available. Switch to a flight scene first.");
+                statusMessage = "No active vessel is available.";
                 return;
             }
 
             string vesselId = vessel.id.ToString();
             if (data.FindSatellite(vesselId) != null)
             {
-                Debug.Log("[KSE] This vessel is already registered.");
+                statusMessage = "This vessel is already registered.";
                 return;
             }
 
@@ -100,11 +117,11 @@ namespace KSE
             record.VesselId = vesselId;
             record.VesselName = string.IsNullOrEmpty(satelliteName) ? vessel.vesselName : satelliteName;
             record.Role = selectedRole;
-            record.CompanyId = data.Companies.FirstOrDefault() == null ? string.Empty : data.Companies[0].Id;
+            CompanyRecord firstCompany = data.Companies.FirstOrDefault();
+            record.CompanyId = firstCompany == null ? string.Empty : firstCompany.Id;
             data.Satellites.Add(record);
             satelliteName = string.Empty;
-
-            Debug.Log("[KSE] Registered spacecraft: " + record.VesselName + " (" + record.Role + ")");
+            statusMessage = "Registered " + record.VesselName + " as " + record.Role + ".";
         }
     }
 }
