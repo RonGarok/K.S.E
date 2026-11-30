@@ -1,6 +1,6 @@
 # Development roadmap
 
-The order is deliberate: get reliable save data and game integration first, then add contracts and only after that let the economy affect career funds.
+The order is deliberate: get reliable save data and game integration first, then connect market offers to native contracts, and only after that let the economy affect career funds.
 
 ## 0.1 — Foundation
 - [x] Plugin project and repository layout
@@ -11,11 +11,12 @@ The order is deliberate: get reliable save data and game integration first, then
 - [x] Persistent market offer records
 - [x] Basic offer acceptance state
 - [x] Transaction ledger for recorded advances
+- [x] First native KSP contract type
 - [ ] Verify compilation against a local KSP 1.12.5 installation
-- [ ] Test save/load over a game restart
+- [ ] Test contract discovery and save/load in-game
 
 ## 0.2 — Contracts and customers
-- [ ] Implement market offers as native KSP contracts
+- [ ] Connect market offers to native KSP contract instances
 - [ ] Add deadlines, parameters and completion checks
 - [ ] Pay advances and final rewards through the KSP career funds system
 - [ ] Keep stock-generated contracts available

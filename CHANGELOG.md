@@ -1,12 +1,10 @@
 # Changelog
 
-## Unreleased — market foundation
+## Unreleased — native contract prototype
 
-- Added persistent records for market contracts and financial transactions.
-- Added a small initial set of commercial offers from the seeded companies.
-- Added an accept action that changes an offer's state and records its advance in the K.S.E. ledger.
-- Expanded the in-game window to show market offers and the ledger balance.
-- Added serialization for the new market and finance data.
-- Updated the build and project documentation.
+- Added the first native KSP contract type: a commercial payload launch into Kerbin orbit.
+- The contract uses KSP's built-in contract rewards, deadlines and orbit situation parameter.
+- Added the new contract source file to the project build.
+- Updated the README and roadmap to distinguish native KSP contracts from the separate prototype market-offer board.
 
-These offers are still prototypes. They are not native KSP contracts and do not yet verify objectives or alter the career funds balance.
+The contract source has not yet been compiled or tested in a live career save. Its appearance in Mission Control and its completion behaviour still need in-game verification.

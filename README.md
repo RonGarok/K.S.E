@@ -8,15 +8,18 @@ K.S.E. is being built around the stock career rather than as a replacement for t
 
 **Early development. Not a finished career overhaul.**
 
-The current development branch contains:
+The current source includes:
 
 - a scenario module intended for newly created career saves;
 - persistent company, spacecraft, market-offer and transaction records;
 - a small in-game window for viewing companies and market offers;
 - a first accept-offer flow, including recording an advance in K.S.E.'s own ledger;
-- manual registration of an active vessel as an individually tracked spacecraft.
+- manual registration of an active vessel as an individually tracked spacecraft;
+- the first native KSP contract class, for a commercial payload launch into Kerbin orbit.
 
-There are important limits at this stage. Market offers are prototype records, not native KSP contracts. Accepting one does not yet check mission objectives, change the game's funds balance or pay the final reward. Satellite registration is manual, and spacecraft roles are not yet locked at launch. There is no service coverage or recurring revenue simulation yet.
+The native launch contract uses KSP's own contract framework and a stock orbit-related parameter. It is intended to appear in Mission Control alongside the game's contracts. This has not yet been verified in a live game.
+
+There are still important limits. The in-game market offers are prototype records, not all connected to the native contract system. Accepting one of those prototype offers does not yet check mission objectives, change the game's funds balance or pay the final reward. Satellite registration is manual, and spacecraft roles are not yet locked at launch. There is no service coverage or recurring revenue simulation yet.
 
 ## Design goals
 
@@ -66,6 +69,7 @@ K.S.E. is being designed for careers created with the mod installed from the sta
 
 ```text
 Source/Core/       KSP scenario and plugin startup
+Source/Contracts/  Native KSP contract types
 Source/Data/       Persistent companies, spacecraft, contracts and transactions
 Source/Services/   Market and economy logic
 Source/UI/         In-game management window
@@ -75,7 +79,7 @@ docs/              Design notes and development roadmap
 
 ## Development notes
 
-The next priority is to turn the prototype offers into real KSP contracts, with proper requirements, deadlines, completion checks and rewards. The game's own contracts must continue to work normally.
+The next priority is to connect generated market offers to native KSP contracts, then add proper mission requirements and completion checks. The game's own contracts must continue to work normally.
 
 See [the roadmap](docs/ROADMAP.md), [design notes](docs/DESIGN.md) and [changelog](CHANGELOG.md).
 

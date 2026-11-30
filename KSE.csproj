@@ -39,6 +39,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Source\Core\KSEScenario.cs" />
+    <Compile Include="Source\Contracts\CommercialLaunchContract.cs" />
     <Compile Include="Source\Core\KSEBootstrap.cs" />
     <Compile Include="Source\Data\CompanyRecord.cs" />
     <Compile Include="Source\Data\SatelliteRecord.cs" />
