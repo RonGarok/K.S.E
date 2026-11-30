@@ -37,10 +37,9 @@ namespace KSE
             Data.EnsureInitialized();
         }
 
-        public override void OnDestroy()
+        public void OnDestroy()
         {
             if (Instance == this) Instance = null;
-            base.OnDestroy();
         }
     }
 }
