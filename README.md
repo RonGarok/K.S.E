@@ -36,7 +36,7 @@ Contract generation, the financial simulation and network coverage are not imple
 
 ## Building
 
-Set the `KSP_DIR` environment variable to the root of your KSP installation, then build `KSE.sln` in Release mode.
+Set the `KSP_DIR` environment variable to the root of your KSP installation, then run the build script from PowerShell. Visual Studio 2022 with the .NET desktop development workload provides MSBuild and the .NET Framework targeting pack.
 
 The project references the game assemblies from:
 
