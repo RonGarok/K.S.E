@@ -13,6 +13,7 @@ namespace KSE
             base.OnAwake();
             Instance = this;
             Data = new KSESaveData();
+            Data.EnsureInitialized();
         }
 
         public override void OnLoad(ConfigNode node)
@@ -26,13 +27,14 @@ namespace KSE
         {
             base.OnSave(node);
             if (Data == null) Data = new KSESaveData();
+            Data.EnsureInitialized();
             Data.Save(node);
         }
 
         public void EnsureInitialized()
         {
             if (Data == null) Data = new KSESaveData();
-            Data.EnsureDefaultCompanies();
+            Data.EnsureInitialized();
         }
 
         public override void OnDestroy()
