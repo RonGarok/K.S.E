@@ -1,0 +1,14 @@
+{
+  "NAME": "Kerbal Space Economy",
+  "URL": "https://github.com/RonGarok/K.S.E",
+  "DOWNLOAD": "https://github.com/RonGarok/K.S.E/releases",
+  "GITHUB": {
+    "USERNAME": "RonGarok",
+    "REPOSITORY": "K.S.E"
+  },
+  "VERSION": {
+    "MAJOR": 0,
+    "MINOR": 1,
+    "PATCH": 0
+  }
+}
