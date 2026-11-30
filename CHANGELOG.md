@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased — 0.1.0 development baseline
+## Unreleased — market foundation
 
-- Set up the KSP plugin solution and local build script.
-- Added a career-only scenario module that is created for new career games.
-- Added save data for companies and individually tracked spacecraft.
-- Added a first in-game window for viewing companies and registering a vessel.
-- Added the initial project documentation and development roadmap.
+- Added persistent records for market contracts and financial transactions.
+- Added a small initial set of commercial offers from the seeded companies.
+- Added an accept action that changes an offer's state and records its advance in the K.S.E. ledger.
+- Expanded the in-game window to show market offers and the ledger balance.
+- Added serialization for the new market and finance data.
+- Updated the build and project documentation.
 
-This is a source snapshot, not a tested release. A compiled plugin and in-game validation are still pending.
+These offers are still prototypes. They are not native KSP contracts and do not yet verify objectives or alter the career funds balance.
