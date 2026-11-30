@@ -1,15 +1,24 @@
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using KSE.Services;
 
 namespace KSE.Data
 {
     public sealed class KSESaveData
     {
-        public const int CurrentSchema = 1;
+        public const int CurrentSchema = 2;
 
         public readonly List<CompanyRecord> Companies = new List<CompanyRecord>();
         public readonly List<SatelliteRecord> Satellites = new List<SatelliteRecord>();
+        public readonly List<MarketContractRecord> MarketContracts = new List<MarketContractRecord>();
+        public readonly List<FinancialTransactionRecord> Transactions = new List<FinancialTransactionRecord>();
+
+        public void EnsureInitialized()
+        {
+            EnsureDefaultCompanies();
+            MarketService.EnsureInitialOffers(this);
+        }
 
         public void EnsureDefaultCompanies()
         {
@@ -30,41 +39,66 @@ namespace KSE.Data
         {
             Companies.Clear();
             Satellites.Clear();
+            MarketContracts.Clear();
+            Transactions.Clear();
 
-            if (node == null) return;
-
-            ConfigNode[] companyNodes = node.GetNodes("COMPANY");
-            foreach (ConfigNode item in companyNodes)
+            if (node != null)
             {
-                CompanyRecord company = new CompanyRecord();
-                company.Id = Read(item, "id", company.Id);
-                company.Name = Read(item, "name", company.Name);
-                company.Sector = Read(item, "sector", company.Sector);
-                company.Budget = ReadDouble(item, "budget", company.Budget);
-                company.Reputation = ReadDouble(item, "reputation", company.Reputation);
-                Companies.Add(company);
+                foreach (ConfigNode item in node.GetNodes("COMPANY"))
+                {
+                    CompanyRecord company = new CompanyRecord();
+                    company.Id = Read(item, "id", company.Id);
+                    company.Name = Read(item, "name", company.Name);
+                    company.Sector = Read(item, "sector", company.Sector);
+                    company.Budget = ReadDouble(item, "budget", company.Budget);
+                    company.Reputation = ReadDouble(item, "reputation", company.Reputation);
+                    Companies.Add(company);
+                }
+
+                foreach (ConfigNode item in node.GetNodes("SATELLITE"))
+                {
+                    SatelliteRecord satellite = new SatelliteRecord();
+                    satellite.Id = Read(item, "id", satellite.Id);
+                    satellite.VesselId = Read(item, "vesselId", satellite.VesselId);
+                    satellite.VesselName = Read(item, "vesselName", satellite.VesselName);
+                    satellite.CompanyId = Read(item, "companyId", satellite.CompanyId);
+                    satellite.RegisteredAt = Read(item, "registeredAt", satellite.RegisteredAt);
+                    satellite.Operational = ReadBool(item, "operational", true);
+                    satellite.Capacity = ReadDouble(item, "capacity", 0d);
+                    satellite.MonthlyOperatingCost = ReadDouble(item, "monthlyCost", 0d);
+                    satellite.Role = ReadEnum(item, "role", SatelliteRole.Unknown);
+                    Satellites.Add(satellite);
+                }
+
+                foreach (ConfigNode item in node.GetNodes("MARKET_CONTRACT"))
+                {
+                    MarketContractRecord contract = new MarketContractRecord();
+                    contract.Id = Read(item, "id", contract.Id);
+                    contract.CompanyId = Read(item, "companyId", contract.CompanyId);
+                    contract.Title = Read(item, "title", contract.Title);
+                    contract.Description = Read(item, "description", contract.Description);
+                    contract.Category = Read(item, "category", contract.Category);
+                    contract.Reward = ReadDouble(item, "reward", contract.Reward);
+                    contract.Advance = ReadDouble(item, "advance", contract.Advance);
+                    contract.DeadlineUniversalTime = ReadDouble(item, "deadline", contract.DeadlineUniversalTime);
+                    contract.Status = ReadEnum(item, "status", MarketContractStatus.Offered);
+                    MarketContracts.Add(contract);
+                }
+
+                foreach (ConfigNode item in node.GetNodes("TRANSACTION"))
+                {
+                    FinancialTransactionRecord transaction = new FinancialTransactionRecord();
+                    transaction.Id = Read(item, "id", transaction.Id);
+                    transaction.Description = Read(item, "description", transaction.Description);
+                    transaction.RelatedObjectId = Read(item, "relatedObjectId", transaction.RelatedObjectId);
+                    transaction.Type = ReadEnum(item, "type", TransactionType.Other);
+                    transaction.Amount = ReadDouble(item, "amount", transaction.Amount);
+                    transaction.UniversalTime = ReadDouble(item, "universalTime", transaction.UniversalTime);
+                    Transactions.Add(transaction);
+                }
             }
 
-            ConfigNode[] satelliteNodes = node.GetNodes("SATELLITE");
-            foreach (ConfigNode item in satelliteNodes)
-            {
-                SatelliteRecord satellite = new SatelliteRecord();
-                satellite.Id = Read(item, "id", satellite.Id);
-                satellite.VesselId = Read(item, "vesselId", satellite.VesselId);
-                satellite.VesselName = Read(item, "vesselName", satellite.VesselName);
-                satellite.CompanyId = Read(item, "companyId", satellite.CompanyId);
-                satellite.RegisteredAt = Read(item, "registeredAt", satellite.RegisteredAt);
-                satellite.Operational = ReadBool(item, "operational", true);
-                satellite.Capacity = ReadDouble(item, "capacity", 0d);
-                satellite.MonthlyOperatingCost = ReadDouble(item, "monthlyCost", 0d);
-
-                string role = Read(item, "role", SatelliteRole.Unknown.ToString());
-                SatelliteRole parsed;
-                satellite.Role = Enum.TryParse(role, true, out parsed) ? parsed : SatelliteRole.Unknown;
-                Satellites.Add(satellite);
-            }
-
-            EnsureDefaultCompanies();
+            EnsureInitialized();
         }
 
         public void Save(ConfigNode node)
@@ -77,8 +111,8 @@ namespace KSE.Data
                 item.AddValue("id", company.Id);
                 item.AddValue("name", company.Name);
                 item.AddValue("sector", company.Sector);
-                item.AddValue("budget", company.Budget);
-                item.AddValue("reputation", company.Reputation);
+                item.AddValue("budget", company.Budget.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("reputation", company.Reputation.ToString("R", CultureInfo.InvariantCulture));
             }
 
             foreach (SatelliteRecord satellite in Satellites)
@@ -91,8 +125,33 @@ namespace KSE.Data
                 item.AddValue("role", satellite.Role.ToString());
                 item.AddValue("registeredAt", satellite.RegisteredAt);
                 item.AddValue("operational", satellite.Operational);
-                item.AddValue("capacity", satellite.Capacity);
-                item.AddValue("monthlyCost", satellite.MonthlyOperatingCost);
+                item.AddValue("capacity", satellite.Capacity.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("monthlyCost", satellite.MonthlyOperatingCost.ToString("R", CultureInfo.InvariantCulture));
+            }
+
+            foreach (MarketContractRecord contract in MarketContracts)
+            {
+                ConfigNode item = node.AddNode("MARKET_CONTRACT");
+                item.AddValue("id", contract.Id);
+                item.AddValue("companyId", contract.CompanyId);
+                item.AddValue("title", contract.Title);
+                item.AddValue("description", contract.Description);
+                item.AddValue("category", contract.Category);
+                item.AddValue("reward", contract.Reward.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("advance", contract.Advance.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("deadline", contract.DeadlineUniversalTime.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("status", contract.Status.ToString());
+            }
+
+            foreach (FinancialTransactionRecord transaction in Transactions)
+            {
+                ConfigNode item = node.AddNode("TRANSACTION");
+                item.AddValue("id", transaction.Id);
+                item.AddValue("description", transaction.Description);
+                item.AddValue("relatedObjectId", transaction.RelatedObjectId);
+                item.AddValue("type", transaction.Type.ToString());
+                item.AddValue("amount", transaction.Amount.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("universalTime", transaction.UniversalTime.ToString("R", CultureInfo.InvariantCulture));
             }
         }
 
@@ -104,14 +163,21 @@ namespace KSE.Data
         private static double ReadDouble(ConfigNode node, string key, double fallback)
         {
             double value;
-            return node.HasValue(key) && double.TryParse(node.GetValue(key), System.Globalization.NumberStyles.Any,
-                System.Globalization.CultureInfo.InvariantCulture, out value) ? value : fallback;
+            return node.HasValue(key) && double.TryParse(node.GetValue(key), NumberStyles.Any,
+                CultureInfo.InvariantCulture, out value) ? value : fallback;
         }
 
         private static bool ReadBool(ConfigNode node, string key, bool fallback)
         {
             bool value;
             return node.HasValue(key) && bool.TryParse(node.GetValue(key), out value) ? value : fallback;
+        }
+
+        private static T ReadEnum<T>(ConfigNode node, string key, T fallback) where T : struct
+        {
+            T value;
+            return node.HasValue(key) && System.Enum.TryParse<T>(node.GetValue(key), true, out value)
+                ? value : fallback;
         }
     }
 }

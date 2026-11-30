@@ -1,6 +1,6 @@
 # Development roadmap
 
-The order matters here: save data and game integration need to be dependable before the economy starts changing career funds.
+The order is deliberate: get reliable save data and game integration first, then add contracts and only after that let the economy affect career funds.
 
 ## 0.1 — Foundation
 - [x] Plugin project and repository layout
@@ -8,21 +8,25 @@ The order matters here: save data and game integration need to be dependable bef
 - [x] Initial company records
 - [x] Individual spacecraft records
 - [x] Basic in-game management window
+- [x] Persistent market offer records
+- [x] Basic offer acceptance state
+- [x] Transaction ledger for recorded advances
 - [ ] Verify compilation against a local KSP 1.12.5 installation
 - [ ] Test save/load over a game restart
 
-## 0.2 — Contract and customer layer
-- [ ] Company profiles and customer demand
-- [ ] Contract offers with deadlines and requirements
-- [ ] Contract acceptance, progress and completion
+## 0.2 — Contracts and customers
+- [ ] Implement market offers as native KSP contracts
+- [ ] Add deadlines, parameters and completion checks
+- [ ] Pay advances and final rewards through the KSP career funds system
 - [ ] Keep stock-generated contracts available
-- [ ] Avoid duplicating or breaking stock contract rewards
+- [ ] Add persistent customer demand and contract generation rules
 
-## 0.3 — Finances
-- [ ] Transaction ledger
-- [ ] Recurring income and operating expenses
+## 0.3 — Economy
+- [ ] Transaction ledger tied to actual career funds
+- [ ] Recurring service income and operating expenses
 - [ ] Maintenance and replacement costs
 - [ ] Reputation and customer history
+- [ ] Market demand affected by available services
 
 ## 0.4 — Spacecraft operations
 - [ ] Assign a mission in the editor before launch
