@@ -5,9 +5,7 @@ using UnityEngine;
 namespace KSE
 {
     [KSPScenario(ScenarioCreationOptions.AddToNewCareerGames,
-        GameScenes.SPACECENTER, GameScenes.MISSIONCONTROL, GameScenes.RESEARCH,
-        GameScenes.ADMIN, GameScenes.ASTRONAUTCENTER, GameScenes.TRACKSTATION,
-        GameScenes.FLIGHT, GameScenes.VAB, GameScenes.SPH)]
+        GameScenes.SPACECENTER, GameScenes.TRACKSTATION, GameScenes.FLIGHT)]
     public sealed class KSEScenario : ScenarioModule
     {
         public static KSEScenario Instance { get; private set; }
