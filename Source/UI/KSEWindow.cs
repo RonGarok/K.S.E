@@ -8,8 +8,8 @@ namespace KSE
 {
     public sealed class KSEWindow
     {
-        private Rect rect = new Rect(25f, 70f, 760f, 620f);
-        private bool visible = true;
+        private Rect rect = new Rect(25f, 70f, 540f, 480f);
+        private bool visible = false;
         private string satelliteName = string.Empty;
         private SatelliteRole selectedRole = SatelliteRole.Communications;
         private Vector2 scroll;
@@ -34,15 +34,22 @@ namespace KSE
                 showStartupOffer = !scenario.Data.StartupChoiceCompleted;
             }
 
-            if (showStartupOffer)
+            if (showStartupOffer && HighLogic.LoadedScene == GameScenes.SPACECENTER)
             {
                 DrawStartupOffer(scenario.Data);
                 return;
             }
 
+            if (!IsKSEFacilityScene())
+                return;
+
+            string facilityLabel = GetFacilityLabel();
+            if (GUI.Button(new Rect(Screen.width - 164f, 48f, 154f, 30f), "KSE  |  " + facilityLabel))
+                visible = !visible;
+
             if (!visible) return;
 
-            rect = GUI.Window(741203, rect, DrawWindow, "K.S.E.  |  KERBAL SPACE ECONOMY");
+            rect = GUI.Window(741203, rect, DrawWindow, "K.S.E.  |  " + facilityLabel);
         }
 
         private void DrawStartupOffer(KSESaveData data)
@@ -113,22 +120,24 @@ namespace KSE
 
             DrawHeader(data);
             GUILayout.Space(6f);
+            GUILayout.Label(GetFacilityTitle(), HighLogic.Skin.label);
 
-            tab = GUILayout.Toolbar(tab, Tabs, GUILayout.Height(30f));
-            GUILayout.Space(8f);
-
-            switch (tab)
+            switch (HighLogic.LoadedScene)
             {
-                case 0:
+                case GameScenes.MISSIONCONTROL:
                     DrawMarket(data);
                     break;
-                case 1:
+                case GameScenes.ADMIN:
                     DrawServices(data);
                     break;
-                case 2:
+                case GameScenes.RESEARCH:
+                    DrawResearch(data);
+                    break;
+                case GameScenes.TRACKSTATION:
+                case GameScenes.FLIGHT:
                     DrawFleet(data);
                     break;
-                case 3:
+                default:
                     DrawCompanies(data);
                     break;
             }
@@ -154,6 +163,79 @@ namespace KSE
             GUILayout.Label("KSE Standing " + data.PlayerReputation.ToString("0.0") + " / 100");
             GUILayout.EndVertical();
             GUILayout.EndHorizontal();
+        }
+
+        private static bool IsKSEFacilityScene()
+        {
+            switch (HighLogic.LoadedScene)
+            {
+                case GameScenes.SPACECENTER:
+                case GameScenes.MISSIONCONTROL:
+                case GameScenes.RESEARCH:
+                case GameScenes.ADMIN:
+                case GameScenes.ASTRONAUTCENTER:
+                case GameScenes.TRACKSTATION:
+                case GameScenes.FLIGHT:
+                case GameScenes.VAB:
+                case GameScenes.SPH:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private static string GetFacilityLabel()
+        {
+            switch (HighLogic.LoadedScene)
+            {
+                case GameScenes.MISSIONCONTROL: return "MISSION CONTROL";
+                case GameScenes.RESEARCH: return "R&D";
+                case GameScenes.ADMIN: return "ADMINISTRATION";
+                case GameScenes.TRACKSTATION: return "FLEET";
+                case GameScenes.FLIGHT: return "FLIGHT";
+                case GameScenes.VAB: return "VAB";
+                case GameScenes.SPH: return "SPH";
+                case GameScenes.ASTRONAUTCENTER: return "PERSONNEL";
+                default: return "HEADQUARTERS";
+            }
+        }
+
+        private static string GetFacilityTitle()
+        {
+            switch (HighLogic.LoadedScene)
+            {
+                case GameScenes.MISSIONCONTROL: return "KSE MARKETPLACE";
+                case GameScenes.RESEARCH: return "KSE TECHNOLOGY GRANT";
+                case GameScenes.ADMIN: return "KSE COMMERCIAL SERVICES";
+                case GameScenes.TRACKSTATION: return "KSE FLEET REGISTER";
+                case GameScenes.FLIGHT: return "KSE ACTIVE VESSEL";
+                default: return "KSE COMPANY DIRECTORY";
+            }
+        }
+
+        private void DrawResearch(KSESaveData data)
+        {
+            GUILayout.Label("Starter technologies", HighLogic.Skin.label);
+            string[] techIds = { "advRocketry", "generalConstruction", "flightControl", "basicScience" };
+
+            foreach (string techId in techIds)
+            {
+                RDTech.State state = ResearchAndDevelopment.GetTechnologyState(techId);
+                GUILayout.BeginHorizontal(GUI.skin.box);
+                GUILayout.Label(techId);
+                GUILayout.FlexibleSpace();
+                GUILayout.Label(state.ToString().ToUpperInvariant());
+                GUILayout.EndHorizontal();
+            }
+
+            GUILayout.Space(8f);
+            if (GUILayout.Button("RETRY STARTER TECHNOLOGY GRANT", GUILayout.Height(30f)))
+            {
+                bool success = KSECareerSetupService.TryUnlockStarterTechnology(data);
+                statusMessage = success
+                    ? "All KSE starter technologies are available."
+                    : "R&D is not ready yet. KSE will retry automatically.";
+            }
         }
 
         private void DrawMarket(KSESaveData data)
