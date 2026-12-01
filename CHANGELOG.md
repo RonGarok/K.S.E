@@ -28,6 +28,7 @@
 - Added Tracking Station support for manually registered spacecraft and their last-known orbital data.
 
 ### Save data and reliability
+- Disabled the experimental recovery bonus hook: it added Funds on top of stock KSP recovery and did not yet enforce per-part integrity. A proper 60% intact-part reimbursement must replace the stock payout before being enabled.
 - Expanded persistent save data for commercial services, startup choices, technology-unlock state and financial transactions.
 - Updated the save schema to version 5.
 - Improved startup initialization and visibility across supported KSP scenes.
