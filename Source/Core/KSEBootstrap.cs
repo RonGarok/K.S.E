@@ -18,13 +18,8 @@ namespace KSE
 
             KSEContractRegistrar.TryRegister();
 
-            if (HighLogic.LoadedScene == GameScenes.SPACECENTER ||
-                HighLogic.LoadedScene == GameScenes.TRACKSTATION ||
-                HighLogic.LoadedSceneIsFlight)
-            {
-                if (window == null)
-                    window = new KSEWindow();
-            }
+            if (window == null)
+                window = new KSEWindow();
         }
 
         private void OnGUI()
