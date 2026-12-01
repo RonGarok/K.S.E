@@ -122,20 +122,23 @@ namespace KSE
             GUILayout.Space(6f);
             GUILayout.Label(GetFacilityTitle(), HighLogic.Skin.label);
 
-            switch (HighLogic.LoadedScene)
+            switch (KSEBootstrap.CurrentFacility)
             {
-                case GameScenes.MISSIONCONTROL:
+                case "MISSIONCONTROL":
                     DrawMarket(data);
                     break;
-                case GameScenes.ADMIN:
+                case "ADMINISTRATION":
                     DrawServices(data);
                     break;
-                case GameScenes.RESEARCH:
+                case "RESEARCH":
                     DrawResearch(data);
                     break;
-                case GameScenes.TRACKSTATION:
-                case GameScenes.FLIGHT:
-                    DrawFleet(data);
+                case null:
+                    if (HighLogic.LoadedScene == GameScenes.TRACKSTATION ||
+                        HighLogic.LoadedSceneIsFlight)
+                        DrawFleet(data);
+                    else
+                        DrawCompanies(data);
                     break;
                 default:
                     DrawCompanies(data);
@@ -167,50 +170,32 @@ namespace KSE
 
         private static bool IsKSEFacilityScene()
         {
-            switch (HighLogic.LoadedScene)
-            {
-                case GameScenes.SPACECENTER:
-                case GameScenes.MISSIONCONTROL:
-                case GameScenes.RESEARCH:
-                case GameScenes.ADMIN:
-                case GameScenes.ASTRONAUTCENTER:
-                case GameScenes.TRACKSTATION:
-                case GameScenes.FLIGHT:
-                case GameScenes.VAB:
-                case GameScenes.SPH:
-                    return true;
-                default:
-                    return false;
-            }
+            return HighLogic.LoadedScene == GameScenes.SPACECENTER ||
+                   HighLogic.LoadedScene == GameScenes.TRACKSTATION ||
+                   HighLogic.LoadedSceneIsFlight ||
+                   !string.IsNullOrEmpty(KSEBootstrap.CurrentFacility);
         }
 
         private static string GetFacilityLabel()
         {
-            switch (HighLogic.LoadedScene)
-            {
-                case GameScenes.MISSIONCONTROL: return "MISSION CONTROL";
-                case GameScenes.RESEARCH: return "R&D";
-                case GameScenes.ADMIN: return "ADMINISTRATION";
-                case GameScenes.TRACKSTATION: return "FLEET";
-                case GameScenes.FLIGHT: return "FLIGHT";
-                case GameScenes.VAB: return "VAB";
-                case GameScenes.SPH: return "SPH";
-                case GameScenes.ASTRONAUTCENTER: return "PERSONNEL";
-                default: return "HEADQUARTERS";
-            }
+            if (KSEBootstrap.CurrentFacility == "MISSIONCONTROL") return "MISSION CONTROL";
+            if (KSEBootstrap.CurrentFacility == "RESEARCH") return "R&D";
+            if (KSEBootstrap.CurrentFacility == "ADMINISTRATION") return "ADMINISTRATION";
+            if (KSEBootstrap.CurrentFacility == "ASTRONAUTCENTER") return "PERSONNEL";
+            if (HighLogic.LoadedScene == GameScenes.TRACKSTATION) return "FLEET";
+            if (HighLogic.LoadedSceneIsFlight) return "FLIGHT";
+            return "HEADQUARTERS";
         }
 
         private static string GetFacilityTitle()
         {
-            switch (HighLogic.LoadedScene)
-            {
-                case GameScenes.MISSIONCONTROL: return "KSE MARKETPLACE";
-                case GameScenes.RESEARCH: return "KSE TECHNOLOGY GRANT";
-                case GameScenes.ADMIN: return "KSE COMMERCIAL SERVICES";
-                case GameScenes.TRACKSTATION: return "KSE FLEET REGISTER";
-                case GameScenes.FLIGHT: return "KSE ACTIVE VESSEL";
-                default: return "KSE COMPANY DIRECTORY";
-            }
+            if (KSEBootstrap.CurrentFacility == "MISSIONCONTROL") return "KSE MARKETPLACE";
+            if (KSEBootstrap.CurrentFacility == "RESEARCH") return "KSE TECHNOLOGY GRANT";
+            if (KSEBootstrap.CurrentFacility == "ADMINISTRATION") return "KSE COMMERCIAL SERVICES";
+            if (KSEBootstrap.CurrentFacility == "ASTRONAUTCENTER") return "KSE COMPANY DIRECTORY";
+            if (HighLogic.LoadedScene == GameScenes.TRACKSTATION) return "KSE FLEET REGISTER";
+            if (HighLogic.LoadedSceneIsFlight) return "KSE ACTIVE VESSEL";
+            return "KSE COMPANY DIRECTORY";
         }
 
         private void DrawResearch(KSESaveData data)
