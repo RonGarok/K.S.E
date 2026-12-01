@@ -1,5 +1,8 @@
 using System;
 using System.Linq;
+using System.IO;
+using System.Collections.Generic;
+using Contracts;
 using KSE.Data;
 using KSE.Services;
 using UnityEngine;
@@ -16,6 +19,7 @@ namespace KSE
         private string statusMessage = "K.S.E. market systems online.";
         private int tab;
         private bool showStartupOffer;
+        private readonly Dictionary<string, int> craftSelections = new Dictionary<string, int>();
 
         private static readonly string[] Tabs =
         {
@@ -265,6 +269,87 @@ namespace KSE
             }
 
             GUILayout.EndScrollView();
+
+            DrawContractCraftAssignment(data);
+        }
+
+        private void DrawContractCraftAssignment(KSESaveData data)
+        {
+            GUILayout.Space(10f);
+            GUILayout.Label("CONTRACT VEHICLE ASSIGNMENT", HighLogic.Skin.label);
+            GUILayout.Label("Sélectionnez un plan sauvegardé dans le VAB pour chaque contrat K.S.E. accepté.");
+
+            ContractSystem system = ContractSystem.Instance;
+            if (system == null || system.Contracts == null)
+            {
+                GUILayout.Label("Le système de contrats KSP n'est pas encore disponible.");
+                return;
+            }
+
+            List<CraftDesign> craft = CraftAssignmentService.GetSavedVabCraft();
+            if (craft.Count == 0)
+            {
+                GUILayout.Label("Aucun plan .craft trouvé dans Ships/VAB de cette carrière.");
+                return;
+            }
+
+            List<Contract> active = system.Contracts
+                .Where(item => item != null &&
+                    item.ContractState == Contract.State.Active &&
+                    item.GetType().Namespace == "KSE.Contracts")
+                .ToList();
+
+            if (active.Count == 0)
+            {
+                GUILayout.Label("Acceptez d'abord un contrat K.S.E. dans le centre de contrôle.");
+                return;
+            }
+
+            foreach (Contract contract in active)
+            {
+                string key = contract.ContractGuid.ToString();
+                CraftAssignmentRecord assigned = data.CraftAssignments
+                    .FirstOrDefault(item => item.ContractGuid == key);
+
+                GUILayout.BeginVertical(GUI.skin.box);
+                GUILayout.Label(contract.Title, HighLogic.Skin.label);
+                GUILayout.Label(assigned == null
+                    ? "Aucune fusée assignée."
+                    : "Plan assigné : " + assigned.CraftName);
+
+                int selected;
+                if (!craftSelections.TryGetValue(key, out selected))
+                    selected = 0;
+                selected = Mathf.Clamp(selected, 0, craft.Count - 1);
+                string[] craftNames = craft.Select(item => item.Name).ToArray();
+                selected = GUILayout.SelectionGrid(selected, craftNames, 1, GUILayout.Height(Mathf.Min(100f, craft.Count * 24f)));
+                craftSelections[key] = selected;
+
+                string validation = CraftAssignmentService.ValidateForContract(contract, craft[selected]);
+                if (!string.IsNullOrEmpty(validation))
+                    GUILayout.Label("NON CONFORME : " + validation);
+                else
+                    GUILayout.Label("Contrôle matériel K.S.E. : OK");
+
+                GUI.enabled = string.IsNullOrEmpty(validation);
+                if (GUILayout.Button(assigned == null ? "ASSIGNER CETTE FUSÉE" : "REMPLACER LA FUSÉE"))
+                {
+                    if (assigned == null)
+                    {
+                        assigned = new CraftAssignmentRecord();
+                        assigned.ContractGuid = key;
+                        data.CraftAssignments.Add(assigned);
+                    }
+
+                    assigned.ContractTitle = contract.Title;
+                    assigned.CraftName = craft[selected].Name;
+                    assigned.CraftFile = Path.GetFileName(craft[selected].FilePath);
+                    assigned.AssignedAtUniversalTime = Planetarium.GetUniversalTime();
+                    statusMessage = "Plan " + assigned.CraftName + " assigné à : " + contract.Title;
+                }
+                GUI.enabled = true;
+                GUILayout.EndVertical();
+            }
         }
 
         private void DrawServices(KSESaveData data)
