@@ -40,6 +40,10 @@ namespace KSE
                 return;
 
             Data.EnsureInitialized();
+
+            if (Data.StarterPackageAccepted && !Data.StarterTechnologyUnlocked)
+                KSECareerSetupService.TryUnlockStarterTechnology(Data);
+
             KSEReputationService.Tick(Data, Planetarium.GetUniversalTime());
             MarketService.TickServices(Data, Planetarium.GetUniversalTime());
 
