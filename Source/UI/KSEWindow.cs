@@ -8,20 +8,97 @@ namespace KSE
 {
     public sealed class KSEWindow
     {
-        private Rect rect = new Rect(30f, 90f, 520f, 560f);
+        private Rect rect = new Rect(60f, 85f, 720f, 610f);
         private bool visible;
         private string satelliteName = string.Empty;
         private SatelliteRole selectedRole = SatelliteRole.Communications;
         private Vector2 scroll;
-        private string statusMessage = "Market data loaded.";
+        private string statusMessage = "K.S.E. market systems online.";
+        private int tab;
+        private bool showStartupOffer;
+
+        private static readonly string[] Tabs =
+        {
+            "MARKET",
+            "SERVICES",
+            "FLEET",
+            "COMPANIES"
+        };
 
         public void Draw()
         {
+            KSEScenario scenario = KSEScenario.Instance;
+            if (scenario != null)
+            {
+                scenario.EnsureInitialized();
+                showStartupOffer = !scenario.Data.StartupChoiceCompleted;
+            }
+
+            if (showStartupOffer)
+            {
+                DrawStartupOffer(scenario.Data);
+                return;
+            }
+
             if (GUI.Button(new Rect(10f, 10f, 115f, 28f), "K.S.E."))
                 visible = !visible;
 
             if (!visible) return;
-            rect = GUI.Window(741203, rect, DrawWindow, "Kerbal Space Economy");
+
+            rect = GUI.Window(741203, rect, DrawWindow, "K.S.E.  |  Kerbal Space Economy");
+        }
+
+        private void DrawStartupOffer(KSESaveData data)
+        {
+            Rect box = new Rect(
+                (Screen.width - 560f) * 0.5f,
+                (Screen.height - 360f) * 0.5f,
+                560f,
+                360f);
+
+            GUI.Box(box, "K.S.E. — INITIAL PROGRAMME OFFER");
+
+            GUILayout.BeginArea(new Rect(box.x + 22f, box.y + 42f, box.width - 44f, box.height - 60f));
+            GUILayout.Label("Bienvenue dans le marché spatial kerbal.");
+            GUILayout.Space(8f);
+            GUILayout.Label(
+                "K.S.E. peut vous fournir un financement de démarrage et quelques technologies " +
+                "essentielles afin de lancer rapidement une véritable activité commerciale.");
+
+            GUILayout.Space(12f);
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label("OFFRE DE LANCEMENT");
+            GUILayout.Label("• 50 000 Funds de financement initial");
+            GUILayout.Label("• Basic Rocketry, Engineering 101 et Stability déverrouillés");
+            GUILayout.Label("• Réputation commerciale K.S.E. : -50");
+            GUILayout.Label("• La réputation KSP est également fixée à -50");
+            GUILayout.EndVertical();
+
+            GUILayout.Space(10f);
+            GUILayout.Label("En échange, votre programme commence avec une mauvaise image auprès du marché.");
+
+            GUILayout.FlexibleSpace();
+            GUILayout.BeginHorizontal();
+            GUILayout.FlexibleSpace();
+
+            if (GUILayout.Button("REFUSER", GUILayout.Width(130f), GUILayout.Height(32f)))
+            {
+                KSECareerSetupService.DeclineStarterPackage(data);
+                showStartupOffer = false;
+            }
+
+            GUILayout.Space(10f);
+
+            if (GUILayout.Button("ACCEPTER L'OFFRE", GUILayout.Width(180f), GUILayout.Height(32f)))
+            {
+                KSECareerSetupService.ApplyStarterPackage(data);
+                showStartupOffer = false;
+                statusMessage = "Programme de démarrage K.S.E. accepté.";
+            }
+
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            GUILayout.EndArea();
         }
 
         private void DrawWindow(int id)
@@ -36,100 +113,239 @@ namespace KSE
 
             scenario.EnsureInitialized();
             KSESaveData data = scenario.Data;
-            GUILayout.Label("Commercial standing: " + data.PlayerReputation.ToString("0.0") + " / 100");
-            GUILayout.Label("Tracked spacecraft: " + data.Satellites.Count);
 
-            if (HighLogic.LoadedScene == GameScenes.TRACKSTATION)
+            DrawHeader(data);
+            GUILayout.Space(6f);
+
+            tab = GUILayout.Toolbar(tab, Tabs, GUILayout.Height(30f));
+            GUILayout.Space(8f);
+
+            switch (tab)
             {
-                DrawTrackingStationFleet(data);
-                GUI.DragWindow();
-                return;
+                case 0:
+                    DrawMarket(data);
+                    break;
+                case 1:
+                    DrawServices(data);
+                    break;
+                case 2:
+                    DrawFleet(data);
+                    break;
+                case 3:
+                    DrawCompanies(data);
+                    break;
             }
 
-            GUILayout.Label("Market ledger: " + MarketService.GetLedgerBalance(data).ToString("N0") + " funds");
-            GUILayout.Space(8f);
-            GUILayout.Label("Prototype market offers");
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(statusMessage, GUI.skin.box);
+            GUI.DragWindow();
+        }
 
-            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(205f));
+        private void DrawHeader(KSESaveData data)
+        {
+            GUILayout.BeginHorizontal(GUI.skin.box);
+            GUILayout.BeginVertical();
+            GUILayout.Label("KERBAL SPACE ECONOMY", HighLogic.Skin.label);
+            GUILayout.Label("Commercial operations management");
+            GUILayout.EndVertical();
+
+            GUILayout.FlexibleSpace();
+
+            GUILayout.BeginVertical(GUILayout.Width(250f));
+            GUILayout.Label("Funds      " + (Funding.Instance == null ? 0d : Funding.Instance.Funds).ToString("N0"));
+            GUILayout.Label("KSP Rep.   " + (Reputation.Instance == null ? 0f : Reputation.CurrentRep).ToString("0.0"));
+            GUILayout.Label("KSE Standing " + data.PlayerReputation.ToString("0.0") + " / 100");
+            GUILayout.EndVertical();
+            GUILayout.EndHorizontal();
+        }
+
+        private void DrawMarket(KSESaveData data)
+        {
+            GUILayout.Label("MISSION CONTROL MARKET", HighLogic.Skin.label);
+            GUILayout.Label("Commercial orders generated by K.S.E. customers. Native contracts continue to appear in stock Mission Control.");
+
+            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(360f));
+
             foreach (MarketContractRecord contract in data.MarketContracts)
             {
                 CompanyRecord company = data.Companies.FirstOrDefault(c => c.Id == contract.CompanyId);
+
                 GUILayout.BeginVertical(GUI.skin.box);
-                GUILayout.Label(contract.Title + "  [" + contract.Status + "]");
-                GUILayout.Label((company == null ? "Independent client" : company.Name) +
-                    "  |  " + contract.Category);
-                GUILayout.Label(contract.Description, GUILayout.Height(34f));
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("Reward: " + contract.Reward.ToString("N0") +
-                    "  |  Advance: " + contract.Advance.ToString("N0"));
-                if (contract.Status == MarketContractStatus.Offered && GUILayout.Button("Accept", GUILayout.Width(75f)))
+                GUILayout.Label(contract.Title, HighLogic.Skin.label);
+                GUILayout.FlexibleSpace();
+                GUILayout.Label(contract.Status.ToString().ToUpperInvariant());
+                GUILayout.EndHorizontal();
+
+                GUILayout.Label(
+                    (company == null ? "Independent client" : company.Name) +
+                    "  |  " + contract.Category);
+                GUILayout.Label(contract.Description);
+
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Advance: " + contract.Advance.ToString("N0") +
+                    "   Completion: " + contract.Reward.ToString("N0"));
+                GUILayout.FlexibleSpace();
+
+                if (contract.Status == MarketContractStatus.Offered &&
+                    GUILayout.Button("ACCEPT", GUILayout.Width(90f)))
                 {
-                    bool accepted = MarketService.Accept(data, contract.Id, CurrentUniversalTime());
+                    bool accepted = MarketService.Accept(data, contract.Id, Planetarium.GetUniversalTime());
                     statusMessage = accepted
-                        ? "Offer accepted in the local K.S.E. ledger. It is not a native KSP contract."
-                        : "This offer could not be accepted.";
+                        ? "Order accepted in the K.S.E. market ledger."
+                        : "This order could not be accepted.";
                 }
+
                 GUILayout.EndHorizontal();
                 GUILayout.EndVertical();
             }
+
+            GUILayout.EndScrollView();
+        }
+
+        private void DrawServices(KSESaveData data)
+        {
+            GUILayout.Label("COMMERCIAL SERVICES", HighLogic.Skin.label);
+            GUILayout.Label(
+                "Choisissez les services que votre entreprise commercialise, puis fixez votre tarif mensuel. " +
+                "Les revenus sont comptabilisés dans le ledger K.S.E. selon vos satellites opérationnels.");
+
+            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(390f));
+
+            foreach (CommercialServiceRecord service in data.Services)
+            {
+                GUILayout.BeginVertical(GUI.skin.box);
+
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(service.Name, HighLogic.Skin.label);
+                GUILayout.FlexibleSpace();
+                GUILayout.Label(service.Marketed ? "MARKETED" : "NOT MARKETED");
+                GUILayout.EndHorizontal();
+
+                GUILayout.Label(service.Category);
+                GUILayout.Label(service.Description);
+
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Tarif / mois", GUILayout.Width(100f));
+                string priceText = service.PricePerMonth.ToString("0");
+                string editedPrice = GUILayout.TextField(priceText, GUILayout.Width(110f));
+
+                double parsedPrice;
+                if (double.TryParse(editedPrice, out parsedPrice))
+                    service.PricePerMonth = Math.Max(0d, parsedPrice);
+
+                GUILayout.Label("Funds / satellite actif");
+                GUILayout.FlexibleSpace();
+
+                if (GUILayout.Button(service.Marketed ? "RETIRER DU MARCHÉ" : "PROPOSER LE SERVICE",
+                    GUILayout.Width(150f)))
+                {
+                    MarketService.SetMarketing(data, service.Id, !service.Marketed, service.PricePerMonth);
+                    statusMessage = service.Marketed
+                        ? service.Name + " est maintenant proposé aux clients."
+                        : service.Name + " a été retiré du catalogue.";
+                }
+
+                GUILayout.EndHorizontal();
+                GUILayout.EndVertical();
+            }
+
             GUILayout.EndScrollView();
 
-            GUILayout.Space(8f);
-            GUILayout.Label("Companies and competitors");
-            foreach (CompanyRecord company in data.Companies)
-                GUILayout.Label(company.Name + " — " + company.Sector +
-                    " | competitive rating: " + company.Reputation.ToString("0.0"));
+            GUILayout.BeginHorizontal(GUI.skin.box);
+            GUILayout.Label("Ledger K.S.E. : " + MarketService.GetLedgerBalance(data).ToString("N0") + " Funds");
+            GUILayout.FlexibleSpace();
+            GUILayout.Label("Les contrats natifs restent payés par le système KSP.");
+            GUILayout.EndHorizontal();
+        }
 
-            GUILayout.Space(8f);
-            GUILayout.Label("Register an active vessel as a tracked spacecraft");
+        private void DrawFleet(KSESaveData data)
+        {
+            GUILayout.Label("COMMERCIAL FLEET", HighLogic.Skin.label);
+            GUILayout.Label("Enregistrez et suivez les véhicules qui servent vos offres commerciales.");
+
+            if (HighLogic.LoadedScene == GameScenes.TRACKSTATION)
+                DrawTrackingStationFleet(data);
+            else
+                DrawFlightRegistration(data);
+        }
+
+        private void DrawFlightRegistration(KSESaveData data)
+        {
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label("REGISTER ACTIVE VESSEL", HighLogic.Skin.label);
             satelliteName = GUILayout.TextField(satelliteName);
-            selectedRole = (SatelliteRole)GUILayout.SelectionGrid((int)selectedRole,
-                Enum.GetNames(typeof(SatelliteRole)), 3);
+            selectedRole = (SatelliteRole)GUILayout.SelectionGrid(
+                (int)selectedRole,
+                Enum.GetNames(typeof(SatelliteRole)),
+                3);
 
             GUI.enabled = HighLogic.LoadedSceneIsFlight && FlightGlobals.ActiveVessel != null;
-            if (GUILayout.Button("Register active vessel"))
+            if (GUILayout.Button("REGISTER ACTIVE VESSEL"))
                 RegisterActiveVessel(data);
             GUI.enabled = true;
+            GUILayout.EndVertical();
 
             GUILayout.Space(6f);
-            GUILayout.Label(statusMessage);
-            GUILayout.Label("Native KSP contracts appear in Mission Control. The market-offer board remains a separate prototype.");
-            GUI.DragWindow();
+            GUILayout.Label("Tracked spacecraft: " + data.Satellites.Count);
         }
 
         private void DrawTrackingStationFleet(KSESaveData data)
         {
-            GUILayout.Space(6f);
-            GUILayout.Label("Registered commercial spacecraft");
-            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(390f));
+            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(400f));
 
             if (data.Satellites.Count == 0)
-                GUILayout.Label("No spacecraft registered yet. Register a vessel from Flight first.");
+                GUILayout.Label("No spacecraft registered yet.");
 
             foreach (SatelliteRecord record in data.Satellites)
             {
                 GUILayout.BeginVertical(GUI.skin.box);
-                GUILayout.Label(record.VesselName + "  |  " + record.Role);
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(record.VesselName, HighLogic.Skin.label);
+                GUILayout.FlexibleSpace();
+                GUILayout.Label(record.Role.ToString().ToUpperInvariant());
+                GUILayout.EndHorizontal();
+
                 GUILayout.Label(record.LastKnownBody + " — " + record.LastKnownSituation);
-                GUILayout.Label("Altitude: " + record.LastKnownAltitude.ToString("N0") +
-                    " m | Ap: " + record.LastKnownApoapsis.ToString("N0") +
-                    " m | Pe: " + record.LastKnownPeriapsis.ToString("N0") + " m");
-                GUILayout.Label("Assign commercial role");
+                GUILayout.Label(
+                    "Altitude " + record.LastKnownAltitude.ToString("N0") +
+                    " m | Ap " + record.LastKnownApoapsis.ToString("N0") +
+                    " m | Pe " + record.LastKnownPeriapsis.ToString("N0") + " m");
+
                 record.Role = (SatelliteRole)GUILayout.SelectionGrid(
                     (int)record.Role,
                     new string[] { "Comms", "Relay", "Observation", "Weather", "Navigation", "Science", "Unknown" },
                     4,
                     GUILayout.Height(42f));
+
                 GUILayout.EndVertical();
             }
 
             GUILayout.EndScrollView();
-            GUILayout.Label("Data refreshes when KSP exposes a registered vessel; otherwise its last known orbit is retained.");
         }
 
-        private static double CurrentUniversalTime()
+        private void DrawCompanies(KSESaveData data)
         {
-            return Planetarium.GetUniversalTime();
+            GUILayout.Label("CUSTOMERS & COMPETITORS", HighLogic.Skin.label);
+            GUILayout.Label("Les entreprises ont leur propre secteur, budget et niveau de compétitivité.");
+
+            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(400f));
+
+            foreach (CompanyRecord company in data.Companies)
+            {
+                GUILayout.BeginVertical(GUI.skin.box);
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(company.Name, HighLogic.Skin.label);
+                GUILayout.FlexibleSpace();
+                GUILayout.Label(company.Sector);
+                GUILayout.EndHorizontal();
+
+                GUILayout.Label("Budget client : " + company.Budget.ToString("N0") +
+                    " Funds   |   Rating : " + company.Reputation.ToString("0.0"));
+                GUILayout.EndVertical();
+            }
+
+            GUILayout.EndScrollView();
         }
 
         private void RegisterActiveVessel(KSESaveData data)
@@ -157,7 +373,7 @@ namespace KSE
             record.LastKnownAltitude = vessel.altitude;
             record.LastKnownApoapsis = vessel.orbit == null ? 0d : vessel.orbit.ApA;
             record.LastKnownPeriapsis = vessel.orbit == null ? 0d : vessel.orbit.PeA;
-            record.LastUpdateUniversalTime = CurrentUniversalTime();
+            record.LastUpdateUniversalTime = Planetarium.GetUniversalTime();
 
             CompanyRecord firstCompany = data.Companies.FirstOrDefault();
             record.CompanyId = firstCompany == null ? string.Empty : firstCompany.Id;
