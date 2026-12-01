@@ -1,6 +1,6 @@
-using UnityEngine;
 using System.Collections.Generic;
 using KSE.Data;
+using UnityEngine;
 
 namespace KSE.Services
 {
@@ -9,7 +9,6 @@ namespace KSE.Services
         public const double StarterFunds = 50000d;
         public const double StarterReputation = -50d;
 
-        // Final nodes requested for the starter package.
         private static readonly string[] StarterTechIds =
         {
             "advRocketry",
@@ -57,156 +56,87 @@ namespace KSE.Services
             data.StarterPackageAccepted = false;
         }
 
-        // Retried by KSEScenario.Update until KSP has initialized its live tech tree.
-        // The ProtoTechNode API updates the R&D save state without spending science.
+        // The starter package is an explicit grant: unlock the selected nodes directly,
+        // without relying on the RDNode prerequisite graph.
         public static bool TryUnlockStarterTechnology(KSESaveData data)
         {
             if (data == null || !data.StarterPackageAccepted)
                 return false;
 
-            if (ResearchAndDevelopment.Instance == null ||
-                AssetBase.RnDTechTree == null ||
-                GameDatabase.Instance == null)
+            if (ResearchAndDevelopment.Instance == null || AssetBase.RnDTechTree == null)
                 return false;
 
-            var techs = AssetBase.RnDTechTree.GetTreeTechs();
-            ConfigNode[] definitions = GameDatabase.Instance.GetConfigNodes("RDNode");
-
-            if (techs == null || techs.Length == 0 || definitions == null || definitions.Length == 0)
+            ProtoTechNode[] treeTechs = AssetBase.RnDTechTree.GetTreeTechs();
+            if (treeTechs == null || treeTechs.Length == 0)
                 return false;
 
             bool allUnlocked = true;
-
             foreach (string techId in StarterTechIds)
             {
-                if (!UnlockTechAndParents(techId, definitions, techs, new HashSet<string>()))
+                if (!UnlockTechnology(techId, treeTechs))
+                {
                     allUnlocked = false;
+                    Debug.LogWarning("[KSE] Starter technology is not ready yet: " + techId);
+                }
             }
 
             ResearchAndDevelopment.RefreshTechTreeUI();
-
-            if (allUnlocked)
-                data.StarterTechnologyUnlocked = true;
-
-            return data.StarterTechnologyUnlocked;
+            data.StarterTechnologyUnlocked = allUnlocked;
+            return allUnlocked;
         }
 
-        private static bool EnsureTechPartsPurchased(string techId)
+        private static bool UnlockTechnology(string techId, ProtoTechNode[] treeTechs)
         {
-            if (ResearchAndDevelopment.Instance == null || PartLoader.LoadedPartsList == null)
-                return false;
+            ProtoTechNode treeNode = null;
+            foreach (ProtoTechNode candidate in treeTechs)
+            {
+                if (candidate != null && candidate.techID == techId)
+                {
+                    treeNode = candidate;
+                    break;
+                }
+            }
 
-            ProtoTechNode node = ResearchAndDevelopment.Instance.GetTechState(techId);
-            if (node == null || node.state != RDTech.State.Available)
+            if (treeNode == null)
+            {
+                Debug.LogError("[KSE] Technology ID not found in loaded tech tree: " + techId);
                 return false;
+            }
 
-            if (node.partsPurchased == null)
-                node.partsPurchased = new List<AvailablePart>();
+            ProtoTechNode savedNode = ResearchAndDevelopment.Instance.GetTechState(techId);
+            if (savedNode == null)
+            {
+                ResearchAndDevelopment.Instance.UnlockProtoTechNode(treeNode);
+                savedNode = ResearchAndDevelopment.Instance.GetTechState(techId);
+            }
+
+            if (savedNode == null)
+            {
+                Debug.LogError("[KSE] R&D did not create a saved technology node: " + techId);
+                return false;
+            }
+
+            savedNode.state = RDTech.State.Available;
+            if (savedNode.partsPurchased == null)
+                savedNode.partsPurchased = new List<AvailablePart>();
+
+            // The VAB/SPH also checks partsPurchased. Wait until PartLoader is ready
+            // so the grant is not marked complete before all matching parts are added.
+            if (PartLoader.LoadedPartsList == null)
+                return false;
 
             foreach (AvailablePart part in PartLoader.LoadedPartsList)
             {
-                if (part != null && part.TechRequired == techId && !node.partsPurchased.Contains(part))
-                    node.partsPurchased.Add(part);
+                if (part != null && part.TechRequired == techId && !savedNode.partsPurchased.Contains(part))
+                    savedNode.partsPurchased.Add(part);
             }
 
-            ResearchAndDevelopment.Instance.SetTechState(techId, node);
-            return true;
-        }
+            ResearchAndDevelopment.Instance.SetTechState(techId, savedNode);
+            bool unlocked = ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available;
+            if (!unlocked)
+                Debug.LogError("[KSE] R&D rejected Available state for technology: " + techId);
 
-        private static bool UnlockTechAndParents(
-            string techId,
-            ConfigNode[] definitions,
-            ProtoTechNode[] techs,
-            HashSet<string> visiting)
-        {
-            if (string.IsNullOrEmpty(techId))
-                return false;
-
-            // The root node ("start") and previously researched nodes are not
-            // necessarily present in the RDNode definitions. Treat them as
-            // satisfied before trying to resolve their configuration.
-            if (ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available)
-                return EnsureTechPartsPurchased(techId);
-
-            if (!visiting.Add(techId))
-                return false;
-
-            try
-            {
-                ConfigNode definition = null;
-                foreach (ConfigNode candidate in definitions)
-                {
-                    if (candidate != null && candidate.GetValue("id") == techId)
-                    {
-                        definition = candidate;
-                        break;
-                    }
-                }
-
-                if (definition == null)
-                    return false;
-
-                ConfigNode[] parents = definition.GetNodes("Parent");
-                if (parents != null && parents.Length > 0)
-                {
-                    bool anyToUnlock = false;
-                    bool.TryParse(definition.GetValue("anyToUnlock"), out anyToUnlock);
-
-                    if (anyToUnlock)
-                    {
-                        bool parentUnlocked = false;
-                        foreach (ConfigNode parent in parents)
-                        {
-                            if (UnlockTechAndParents(parent.GetValue("parentID"), definitions, techs, visiting))
-                            {
-                                parentUnlocked = true;
-                                break;
-                            }
-                        }
-
-                        if (!parentUnlocked)
-                            return false;
-                    }
-                    else
-                    {
-                        foreach (ConfigNode parent in parents)
-                        {
-                            if (!UnlockTechAndParents(parent.GetValue("parentID"), definitions, techs, visiting))
-                                return false;
-                        }
-                    }
-                }
-
-                ProtoTechNode target = null;
-                foreach (ProtoTechNode tech in techs)
-                {
-                    if (tech != null && tech.techID == techId)
-                    {
-                        target = tech;
-                        break;
-                    }
-                }
-
-                if (target == null)
-                    return false;
-
-                // UnlockProtoTechNode writes the node into R&D's internal
-                // protoTechNodes dictionary and populates partsPurchased when
-                // the difficulty settings require it. SetTechState alone only
-                // replaces nodes that already exist in that dictionary.
-                ResearchAndDevelopment.Instance.UnlockProtoTechNode(target);
-
-                bool unlocked = ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available
-                    && EnsureTechPartsPurchased(techId);
-                if (!unlocked)
-                    Debug.LogWarning("[KSE] Starter package could not confirm technology unlock: " + techId);
-
-                return unlocked;
-            }
-            finally
-            {
-                visiting.Remove(techId);
-            }
+            return unlocked;
         }
     }
 }
