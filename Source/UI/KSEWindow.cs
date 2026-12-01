@@ -9,7 +9,7 @@ namespace KSE
     public sealed class KSEWindow
     {
         private Rect rect = new Rect(25f, 70f, 760f, 620f);
-        private bool visible;
+        private bool visible = true;
         private string satelliteName = string.Empty;
         private SatelliteRole selectedRole = SatelliteRole.Communications;
         private Vector2 scroll;
@@ -40,9 +40,6 @@ namespace KSE
                 return;
             }
 
-            if (GUI.Button(new Rect(10f, 10f, 125f, 32f), "K.S.E.  MARKET"))
-                visible = !visible;
-
             if (!visible) return;
 
             rect = GUI.Window(741203, rect, DrawWindow, "K.S.E.  |  KERBAL SPACE ECONOMY");
@@ -69,7 +66,7 @@ namespace KSE
             GUILayout.BeginVertical(GUI.skin.box);
             GUILayout.Label("OFFRE DE LANCEMENT");
             GUILayout.Label("• 50 000 Funds de financement initial");
-            GUILayout.Label("• Basic Rocketry, Engineering 101 et Stability déverrouillés");
+            GUILayout.Label("• Advanced Rocketry, General Construction, Flight Control et Basic Science déverrouillés");
             GUILayout.Label("• Réputation commerciale K.S.E. : -50");
             GUILayout.Label("• La réputation KSP est également fixée à -50");
             GUILayout.EndVertical();
