@@ -11,6 +11,7 @@ namespace KSE
 
         private void Start()
         {
+            GameEvents.onVesselRecoveryProcessing.Add(RecoveryService.OnVesselRecoveryProcessing);
             GameEvents.onGUIAdministrationFacilitySpawn.Add(OnAdministration);
             GameEvents.onGUIAdministrationFacilityDespawn.Add(OnFacilityClosed);
             GameEvents.onGUIMissionControlSpawn.Add(OnMissionControl);
@@ -23,6 +24,7 @@ namespace KSE
 
         private void OnDestroy()
         {
+            GameEvents.onVesselRecoveryProcessing.Remove(RecoveryService.OnVesselRecoveryProcessing);
             GameEvents.onGUIAdministrationFacilitySpawn.Remove(OnAdministration);
             GameEvents.onGUIAdministrationFacilityDespawn.Remove(OnFacilityClosed);
             GameEvents.onGUIMissionControlSpawn.Remove(OnMissionControl);
