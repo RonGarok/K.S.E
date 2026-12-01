@@ -54,10 +54,12 @@
     <Compile Include="Source\Data\MarketContractRecord.cs" />
     <Compile Include="Source\Data\FinancialTransactionRecord.cs" />
     <Compile Include="Source\Data\CommercialServiceRecord.cs" />
+    <Compile Include="Source\Data\CraftAssignmentRecord.cs" />
     <Compile Include="Source\Services\MarketService.cs" />
     <Compile Include="Source\Services\KSEReputationService.cs" />
     <Compile Include="Source\Services\FleetService.cs" />
     <Compile Include="Source\Services\KSECareerSetupService.cs" />
+    <Compile Include="Source\Services\CraftAssignmentService.cs" />
     <Compile Include="Source\UI\KSEWindow.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
