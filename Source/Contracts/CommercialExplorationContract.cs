@@ -32,9 +32,11 @@ namespace KSE.Contracts
                 body,
                 "Reach the " + body.bodyName + " system"));
 
-            AddParameter(new ReachSituation(
-                Vessel.Situations.ORBITING,
-                "Establish a stable orbit around " + body.bodyName));
+            KSEContractSupport.AddOrbitRequirements(
+                this,
+                body,
+                MissionSeed,
+                "Establish a stable orbit around " + body.bodyName);
 
             return true;
         }
