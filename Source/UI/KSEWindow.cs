@@ -8,7 +8,7 @@ namespace KSE
 {
     public sealed class KSEWindow
     {
-        private Rect rect = new Rect(60f, 85f, 720f, 610f);
+        private Rect rect = new Rect(25f, 70f, 760f, 620f);
         private bool visible;
         private string satelliteName = string.Empty;
         private SatelliteRole selectedRole = SatelliteRole.Communications;
@@ -40,12 +40,12 @@ namespace KSE
                 return;
             }
 
-            if (GUI.Button(new Rect(10f, 10f, 115f, 28f), "K.S.E."))
+            if (GUI.Button(new Rect(10f, 10f, 125f, 32f), "K.S.E.  MARKET"))
                 visible = !visible;
 
             if (!visible) return;
 
-            rect = GUI.Window(741203, rect, DrawWindow, "K.S.E.  |  Kerbal Space Economy");
+            rect = GUI.Window(741203, rect, DrawWindow, "K.S.E.  |  KERBAL SPACE ECONOMY");
         }
 
         private void DrawStartupOffer(KSESaveData data)
