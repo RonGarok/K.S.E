@@ -90,8 +90,15 @@ namespace KSE.Services
 
         private static bool UnlockTechAndParents(string techId, ConfigNode[] techNodes, HashSet<string> visited)
         {
-            if (string.IsNullOrEmpty(techId) || !visited.Add(techId))
+            if (string.IsNullOrEmpty(techId))
                 return false;
+
+            // A shared prerequisite may be reached through more than one branch.
+            // Treat it as already processed rather than as a failed dependency.
+            if (visited.Contains(techId))
+                return true;
+
+            visited.Add(techId);
 
             ConfigNode definition = null;
             foreach (ConfigNode candidate in techNodes)
