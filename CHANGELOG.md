@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — economy and commercial expansion
+
+- Added a one-time new-career starter package offering 50,000 Funds and early rocket technology in exchange for -50 KSP/KSE reputation.
+- Reworked the management window into a stock-KSP-inspired four-section interface: Market, Services, Fleet and Companies.
+- Added configurable monthly service tariffs and marketing activation for communications, observation, weather, navigation, research and logistics services.
+- Added recurring service revenue to the K.S.E. transaction ledger based on marketed services and operational spacecraft.
+- Added diversified native commercial contracts for relay deployment, Mun/Minmus landing and exploration, and planetary targets including Duna, Ike and Eve.
+- Expanded the company roster with navigation and lunar infrastructure customers.
+
+
 ## Unreleased — contract registration correction
 
 - Added an explicit runtime registration step for all three native K.S.E. contract classes.
