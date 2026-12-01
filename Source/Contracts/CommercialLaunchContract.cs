@@ -12,7 +12,7 @@ namespace KSE.Contracts
         private const float AdvanceFunds = 5000f;
         private const float CompletionFunds = 25000f;
 
-        protected override bool MeetRequirements()
+        public override bool MeetRequirements()
         {
             return HighLogic.CurrentGame != null &&
                    HighLogic.CurrentGame.Mode == Game.Modes.CAREER;
