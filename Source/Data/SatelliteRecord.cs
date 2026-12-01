@@ -25,6 +25,12 @@ namespace KSE.Data
         public bool Operational;
         public double Capacity;
         public double MonthlyOperatingCost;
+        public string LastKnownBody;
+        public string LastKnownSituation;
+        public double LastKnownAltitude;
+        public double LastKnownApoapsis;
+        public double LastKnownPeriapsis;
+        public double LastUpdateUniversalTime;
 
         public SatelliteRecord()
         {
@@ -37,6 +43,12 @@ namespace KSE.Data
             Operational = true;
             Capacity = 0d;
             MonthlyOperatingCost = 0d;
+            LastKnownBody = "Unknown";
+            LastKnownSituation = "Unknown";
+            LastKnownAltitude = 0d;
+            LastKnownApoapsis = 0d;
+            LastKnownPeriapsis = 0d;
+            LastUpdateUniversalTime = 0d;
         }
     }
 }

@@ -10,7 +10,8 @@ namespace KSE
         private void Update()
         {
             if (HighLogic.LoadedSceneIsFlight ||
-                HighLogic.LoadedScene == GameScenes.SPACECENTER)
+                HighLogic.LoadedScene == GameScenes.SPACECENTER ||
+                HighLogic.LoadedScene == GameScenes.TRACKSTATION)
             {
                 if (window == null) window = new KSEWindow();
             }

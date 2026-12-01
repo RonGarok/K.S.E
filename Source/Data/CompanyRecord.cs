@@ -17,7 +17,7 @@ namespace KSE.Data
             Name = "New company";
             Sector = "General";
             Budget = 1000000d;
-            Reputation = 0d;
+            Reputation = 35d;
         }
 
         public CompanyRecord(string name, string sector, double budget)

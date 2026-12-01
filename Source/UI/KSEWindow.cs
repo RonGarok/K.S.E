@@ -36,15 +36,19 @@ namespace KSE
 
             scenario.EnsureInitialized();
             KSESaveData data = scenario.Data;
-
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Companies: " + data.Companies.Count);
+            GUILayout.Label("Commercial standing: " + data.PlayerReputation.ToString("0.0") + " / 100");
             GUILayout.Label("Tracked spacecraft: " + data.Satellites.Count);
-            GUILayout.EndHorizontal();
+
+            if (HighLogic.LoadedScene == GameScenes.TRACKSTATION)
+            {
+                DrawTrackingStationFleet(data);
+                GUI.DragWindow();
+                return;
+            }
 
             GUILayout.Label("Market ledger: " + MarketService.GetLedgerBalance(data).ToString("N0") + " funds");
             GUILayout.Space(8f);
-            GUILayout.Label("Contract offers");
+            GUILayout.Label("Prototype market offers");
 
             scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(205f));
             foreach (MarketContractRecord contract in data.MarketContracts)
@@ -62,7 +66,7 @@ namespace KSE
                 {
                     bool accepted = MarketService.Accept(data, contract.Id, CurrentUniversalTime());
                     statusMessage = accepted
-                        ? "Contract accepted. The advance is recorded in the K.S.E. ledger."
+                        ? "Offer accepted in the local K.S.E. ledger. It is not a native KSP contract."
                         : "This offer could not be accepted.";
                 }
                 GUILayout.EndHorizontal();
@@ -71,9 +75,10 @@ namespace KSE
             GUILayout.EndScrollView();
 
             GUILayout.Space(8f);
-            GUILayout.Label("Companies");
+            GUILayout.Label("Companies and competitors");
             foreach (CompanyRecord company in data.Companies)
-                GUILayout.Label(company.Name + " — " + company.Sector);
+                GUILayout.Label(company.Name + " — " + company.Sector +
+                    " | competitive rating: " + company.Reputation.ToString("0.0"));
 
             GUILayout.Space(8f);
             GUILayout.Label("Register an active vessel as a tracked spacecraft");
@@ -88,8 +93,38 @@ namespace KSE
 
             GUILayout.Space(6f);
             GUILayout.Label(statusMessage);
-            GUILayout.Label("Development build: accepted offers are recorded locally; objectives and payouts are not wired into KSP contracts yet.");
+            GUILayout.Label("Native KSP contracts appear in Mission Control. The market-offer board remains a separate prototype.");
             GUI.DragWindow();
+        }
+
+        private void DrawTrackingStationFleet(KSESaveData data)
+        {
+            GUILayout.Space(6f);
+            GUILayout.Label("Registered commercial spacecraft");
+            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(390f));
+
+            if (data.Satellites.Count == 0)
+                GUILayout.Label("No spacecraft registered yet. Register a vessel from Flight first.");
+
+            foreach (SatelliteRecord record in data.Satellites)
+            {
+                GUILayout.BeginVertical(GUI.skin.box);
+                GUILayout.Label(record.VesselName + "  |  " + record.Role);
+                GUILayout.Label(record.LastKnownBody + " — " + record.LastKnownSituation);
+                GUILayout.Label("Altitude: " + record.LastKnownAltitude.ToString("N0") +
+                    " m | Ap: " + record.LastKnownApoapsis.ToString("N0") +
+                    " m | Pe: " + record.LastKnownPeriapsis.ToString("N0") + " m");
+                GUILayout.Label("Assign commercial role");
+                record.Role = (SatelliteRole)GUILayout.SelectionGrid(
+                    (int)record.Role,
+                    new string[] { "Comms", "Relay", "Observation", "Weather", "Navigation", "Science", "Unknown" },
+                    4,
+                    GUILayout.Height(42f));
+                GUILayout.EndVertical();
+            }
+
+            GUILayout.EndScrollView();
+            GUILayout.Label("Data refreshes when KSP exposes a registered vessel; otherwise its last known orbit is retained.");
         }
 
         private static double CurrentUniversalTime()
@@ -117,6 +152,13 @@ namespace KSE
             record.VesselId = vesselId;
             record.VesselName = string.IsNullOrEmpty(satelliteName) ? vessel.vesselName : satelliteName;
             record.Role = selectedRole;
+            record.LastKnownBody = vessel.mainBody == null ? "Unknown" : vessel.mainBody.bodyName;
+            record.LastKnownSituation = vessel.situation.ToString();
+            record.LastKnownAltitude = vessel.altitude;
+            record.LastKnownApoapsis = vessel.orbit == null ? 0d : vessel.orbit.ApA;
+            record.LastKnownPeriapsis = vessel.orbit == null ? 0d : vessel.orbit.PeA;
+            record.LastUpdateUniversalTime = CurrentUniversalTime();
+
             CompanyRecord firstCompany = data.Companies.FirstOrDefault();
             record.CompanyId = firstCompany == null ? string.Empty : firstCompany.Id;
             data.Satellites.Add(record);

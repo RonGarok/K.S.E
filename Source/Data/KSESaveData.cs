@@ -7,12 +7,15 @@ namespace KSE.Data
 {
     public sealed class KSESaveData
     {
-        public const int CurrentSchema = 2;
+        public const int CurrentSchema = 3;
 
         public readonly List<CompanyRecord> Companies = new List<CompanyRecord>();
         public readonly List<SatelliteRecord> Satellites = new List<SatelliteRecord>();
         public readonly List<MarketContractRecord> MarketContracts = new List<MarketContractRecord>();
         public readonly List<FinancialTransactionRecord> Transactions = new List<FinancialTransactionRecord>();
+
+        public double PlayerReputation = 50d;
+        public int LastCompetitionDay = -1;
 
         public void EnsureInitialized()
         {
@@ -44,6 +47,9 @@ namespace KSE.Data
 
             if (node != null)
             {
+                PlayerReputation = ReadDouble(node, "playerReputation", PlayerReputation);
+                LastCompetitionDay = ReadInt(node, "lastCompetitionDay", LastCompetitionDay);
+
                 foreach (ConfigNode item in node.GetNodes("COMPANY"))
                 {
                     CompanyRecord company = new CompanyRecord();
@@ -67,6 +73,12 @@ namespace KSE.Data
                     satellite.Capacity = ReadDouble(item, "capacity", 0d);
                     satellite.MonthlyOperatingCost = ReadDouble(item, "monthlyCost", 0d);
                     satellite.Role = ReadEnum(item, "role", SatelliteRole.Unknown);
+                    satellite.LastKnownBody = Read(item, "lastBody", satellite.LastKnownBody);
+                    satellite.LastKnownSituation = Read(item, "lastSituation", satellite.LastKnownSituation);
+                    satellite.LastKnownAltitude = ReadDouble(item, "lastAltitude", 0d);
+                    satellite.LastKnownApoapsis = ReadDouble(item, "lastApoapsis", 0d);
+                    satellite.LastKnownPeriapsis = ReadDouble(item, "lastPeriapsis", 0d);
+                    satellite.LastUpdateUniversalTime = ReadDouble(item, "lastUpdateUT", 0d);
                     Satellites.Add(satellite);
                 }
 
@@ -104,6 +116,8 @@ namespace KSE.Data
         public void Save(ConfigNode node)
         {
             node.AddValue("schema", CurrentSchema);
+            node.AddValue("playerReputation", PlayerReputation.ToString("R", CultureInfo.InvariantCulture));
+            node.AddValue("lastCompetitionDay", LastCompetitionDay);
 
             foreach (CompanyRecord company in Companies)
             {
@@ -127,6 +141,12 @@ namespace KSE.Data
                 item.AddValue("operational", satellite.Operational);
                 item.AddValue("capacity", satellite.Capacity.ToString("R", CultureInfo.InvariantCulture));
                 item.AddValue("monthlyCost", satellite.MonthlyOperatingCost.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("lastBody", satellite.LastKnownBody);
+                item.AddValue("lastSituation", satellite.LastKnownSituation);
+                item.AddValue("lastAltitude", satellite.LastKnownAltitude.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("lastApoapsis", satellite.LastKnownApoapsis.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("lastPeriapsis", satellite.LastKnownPeriapsis.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("lastUpdateUT", satellite.LastUpdateUniversalTime.ToString("R", CultureInfo.InvariantCulture));
             }
 
             foreach (MarketContractRecord contract in MarketContracts)
@@ -164,6 +184,13 @@ namespace KSE.Data
         {
             double value;
             return node.HasValue(key) && double.TryParse(node.GetValue(key), NumberStyles.Any,
+                CultureInfo.InvariantCulture, out value) ? value : fallback;
+        }
+
+        private static int ReadInt(ConfigNode node, string key, int fallback)
+        {
+            int value;
+            return node.HasValue(key) && int.TryParse(node.GetValue(key), NumberStyles.Integer,
                 CultureInfo.InvariantCulture, out value) ? value : fallback;
         }
 

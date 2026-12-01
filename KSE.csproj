@@ -40,6 +40,9 @@
   <ItemGroup>
     <Compile Include="Source\Core\KSEScenario.cs" />
     <Compile Include="Source\Contracts\CommercialLaunchContract.cs" />
+    <Compile Include="Source\Contracts\CommercialObservationContract.cs" />
+    <Compile Include="Source\Contracts\CommercialResearchContract.cs" />
+    <Compile Include="Source\Contracts\KSEContractSupport.cs" />
     <Compile Include="Source\Core\KSEBootstrap.cs" />
     <Compile Include="Source\Data\CompanyRecord.cs" />
     <Compile Include="Source\Data\SatelliteRecord.cs" />
@@ -47,6 +50,8 @@
     <Compile Include="Source\Data\MarketContractRecord.cs" />
     <Compile Include="Source\Data\FinancialTransactionRecord.cs" />
     <Compile Include="Source\Services\MarketService.cs" />
+    <Compile Include="Source\Services\KSEReputationService.cs" />
+    <Compile Include="Source\Services\FleetService.cs" />
     <Compile Include="Source\UI\KSEWindow.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
