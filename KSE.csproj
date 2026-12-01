@@ -42,6 +42,9 @@
     <Compile Include="Source\Contracts\CommercialLaunchContract.cs" />
     <Compile Include="Source\Contracts\CommercialObservationContract.cs" />
     <Compile Include="Source\Contracts\CommercialResearchContract.cs" />
+    <Compile Include="Source\Contracts\CommercialExplorationContract.cs" />
+    <Compile Include="Source\Contracts\CommercialLandingContract.cs" />
+    <Compile Include="Source\Contracts\CommercialRelayContract.cs" />
     <Compile Include="Source\Contracts\KSEContractSupport.cs" />
     <Compile Include="Source\Core\KSEBootstrap.cs" />
     <Compile Include="Source\Core\KSEContractRegistrar.cs" />
