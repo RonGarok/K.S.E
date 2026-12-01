@@ -20,7 +20,8 @@ namespace KSE.Services
             "advRocketry",
             "generalConstruction",
             "flightControl",
-            "basicScience"
+            "basicScience",
+            "aerodynamicSystems"
         };
 
         public static bool ApplyStarterPackage(KSESaveData data)
