@@ -74,7 +74,7 @@ namespace KSE.Services
             var techs = AssetBase.RnDTechTree.GetTreeTechs();
             ConfigNode[] definitions = GameDatabase.Instance.GetConfigNodes("RDNode");
 
-            if (techs == null || techs.Count == 0 || definitions == null || definitions.Length == 0)
+            if (techs == null || techs.Length == 0 || definitions == null || definitions.Length == 0)
                 return false;
 
             bool allUnlocked = true;
@@ -96,7 +96,7 @@ namespace KSE.Services
         private static bool UnlockTechAndParents(
             string techId,
             ConfigNode[] definitions,
-            System.Collections.Generic.List<RDTech> techs,
+            ProtoTechNode[] techs,
             HashSet<string> visiting)
         {
             if (string.IsNullOrEmpty(techId) || !visiting.Add(techId))
@@ -148,8 +148,8 @@ namespace KSE.Services
                     }
                 }
 
-                RDTech target = null;
-                foreach (RDTech tech in techs)
+                ProtoTechNode target = null;
+                foreach (ProtoTechNode tech in techs)
                 {
                     if (tech != null && tech.techID == techId)
                     {
@@ -161,13 +161,13 @@ namespace KSE.Services
                 if (target == null)
                     return false;
 
-                // Set the node directly to the unlocked state, then let KSP
-                // persist it and refresh the parts associated with the node.
+                // Update the persistent R&D state directly. This bypasses the
+                // science-cost path used by RDTech.ResearchTech().
                 target.state = RDTech.State.Available;
-                target.UnlockTech(true);
+                ResearchAndDevelopment.Instance.SetTechState(techId, target);
+                ResearchAndDevelopment.Instance.UnlockProtoTechNode(target);
 
-                return target.state == RDTech.State.Available &&
-                    ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available;
+                return ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available;
             }
             finally
             {
