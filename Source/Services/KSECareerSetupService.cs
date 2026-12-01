@@ -63,9 +63,6 @@ namespace KSE.Services
             if (data == null || !data.StarterPackageAccepted)
                 return false;
 
-            if (data.StarterTechnologyUnlocked)
-                return true;
-
             if (ResearchAndDevelopment.Instance == null ||
                 AssetBase.RnDTechTree == null ||
                 GameDatabase.Instance == null)
@@ -93,6 +90,28 @@ namespace KSE.Services
             return data.StarterTechnologyUnlocked;
         }
 
+        private static bool EnsureTechPartsPurchased(string techId)
+        {
+            if (ResearchAndDevelopment.Instance == null || PartLoader.LoadedPartsList == null)
+                return false;
+
+            ProtoTechNode node = ResearchAndDevelopment.Instance.GetTechState(techId);
+            if (node == null || node.state != RDTech.State.Available)
+                return false;
+
+            if (node.partsPurchased == null)
+                node.partsPurchased = new List<AvailablePart>();
+
+            foreach (AvailablePart part in PartLoader.LoadedPartsList)
+            {
+                if (part != null && part.TechRequired == techId && !node.partsPurchased.Contains(part))
+                    node.partsPurchased.Add(part);
+            }
+
+            ResearchAndDevelopment.Instance.SetTechState(techId, node);
+            return true;
+        }
+
         private static bool UnlockTechAndParents(
             string techId,
             ConfigNode[] definitions,
@@ -106,7 +125,7 @@ namespace KSE.Services
             // necessarily present in the RDNode definitions. Treat them as
             // satisfied before trying to resolve their configuration.
             if (ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available)
-                return true;
+                return EnsureTechPartsPurchased(techId);
 
             if (!visiting.Add(techId))
                 return false;
@@ -176,27 +195,8 @@ namespace KSE.Services
                 // replaces nodes that already exist in that dictionary.
                 ResearchAndDevelopment.Instance.UnlockProtoTechNode(target);
 
-                // Career settings may require individual part entry purchases.
-                // The starter package promises these technologies and their
-                // parts as a complete unlock, so mark every part in this node
-                // as purchased as well.
-                ProtoTechNode unlockedNode = ResearchAndDevelopment.Instance.GetTechState(techId);
-                if (unlockedNode != null)
-                {
-                    if (unlockedNode.partsPurchased == null)
-                        unlockedNode.partsPurchased = new List<AvailablePart>();
-
-                    foreach (AvailablePart part in PartLoader.LoadedPartsList)
-                    {
-                        if (part != null && part.TechRequired == techId &&
-                            !unlockedNode.partsPurchased.Contains(part))
-                            unlockedNode.partsPurchased.Add(part);
-                    }
-
-                    ResearchAndDevelopment.Instance.SetTechState(techId, unlockedNode);
-                }
-
-                bool unlocked = ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available;
+                bool unlocked = ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available
+                    && EnsureTechPartsPurchased(techId);
                 if (!unlocked)
                     Debug.LogWarning("[KSE] Starter package could not confirm technology unlock: " + techId);
 
