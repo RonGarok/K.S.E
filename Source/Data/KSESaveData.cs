@@ -7,13 +7,14 @@ namespace KSE.Data
 {
     public sealed class KSESaveData
     {
-        public const int CurrentSchema = 5;
+        public const int CurrentSchema = 6;
 
         public readonly List<CompanyRecord> Companies = new List<CompanyRecord>();
         public readonly List<SatelliteRecord> Satellites = new List<SatelliteRecord>();
         public readonly List<MarketContractRecord> MarketContracts = new List<MarketContractRecord>();
         public readonly List<FinancialTransactionRecord> Transactions = new List<FinancialTransactionRecord>();
         public readonly List<CommercialServiceRecord> Services = new List<CommercialServiceRecord>();
+        public readonly List<CraftAssignmentRecord> CraftAssignments = new List<CraftAssignmentRecord>();
 
         public double PlayerReputation = 50d;
         public int LastCompetitionDay = -1;
@@ -58,6 +59,7 @@ namespace KSE.Data
             MarketContracts.Clear();
             Transactions.Clear();
             Services.Clear();
+            CraftAssignments.Clear();
 
             if (node != null)
             {
@@ -138,6 +140,18 @@ namespace KSE.Data
                     service.Marketed = ReadBool(item, "marketed", false);
                     Services.Add(service);
                 }
+
+                foreach (ConfigNode item in node.GetNodes("CRAFT_ASSIGNMENT"))
+                {
+                    CraftAssignmentRecord assignment = new CraftAssignmentRecord();
+                    assignment.ContractGuid = Read(item, "contractGuid", assignment.ContractGuid);
+                    assignment.ContractTitle = Read(item, "contractTitle", assignment.ContractTitle);
+                    assignment.CraftName = Read(item, "craftName", assignment.CraftName);
+                    assignment.CraftFile = Read(item, "craftFile", assignment.CraftFile);
+                    assignment.AssignedAtUniversalTime = ReadDouble(item, "assignedAt", 0d);
+                    if (!string.IsNullOrEmpty(assignment.ContractGuid))
+                        CraftAssignments.Add(assignment);
+                }
             }
 
             EnsureInitialized();
@@ -217,6 +231,16 @@ namespace KSE.Data
                 item.AddValue("description", service.Description);
                 item.AddValue("pricePerMonth", service.PricePerMonth.ToString("R", CultureInfo.InvariantCulture));
                 item.AddValue("marketed", service.Marketed);
+            }
+
+            foreach (CraftAssignmentRecord assignment in CraftAssignments)
+            {
+                ConfigNode item = node.AddNode("CRAFT_ASSIGNMENT");
+                item.AddValue("contractGuid", assignment.ContractGuid);
+                item.AddValue("contractTitle", assignment.ContractTitle);
+                item.AddValue("craftName", assignment.CraftName);
+                item.AddValue("craftFile", assignment.CraftFile);
+                item.AddValue("assignedAt", assignment.AssignedAtUniversalTime.ToString("R", CultureInfo.InvariantCulture));
             }
         }
 
