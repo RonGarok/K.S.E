@@ -26,13 +26,18 @@ The order is deliberate: establish reliable save data and native game integratio
 - [ ] Add hardware requirements for antennas, sensors and payload capabilities
 - [ ] Connect native contracts to persistent market-offer records without duplicate payments
 - [ ] Add customer-specific relationship history
+- [x] Add diversified commercial contracts for Kerbin, Mun, Minmus and selected planetary targets
+- [x] Add service catalogue, marketing state and configurable monthly tariffs
 - [ ] Add dynamic contract generation based on customer demand
 - [ ] Keep stock-generated contracts available
 
 ## 0.3 — Economy and competition
 - [x] Initial commercial-standing score and competitor pressure
+- [x] Add optional new-career starter package
 - [ ] Tie the K.S.E. ledger to actual career funds
-- [ ] Recurring service income and operating expenses
+- [x] Recurring service income and configurable service pricing in the K.S.E. ledger
+- [ ] Recurring service income paid directly into stock career Funds
+- [ ] Operating expenses
 - [ ] Maintenance and replacement costs
 - [ ] Market share, service coverage and customer subscriptions
 - [ ] More nuanced competitor strategies and company finances
