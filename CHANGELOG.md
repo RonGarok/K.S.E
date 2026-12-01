@@ -21,12 +21,12 @@
 
 ### Career start package
 - Added an optional one-time package for new careers: the career balance is set to 50,000 Funds and reputation to -50.
-- Added starter technology unlocking for Advanced Rocketry, General Construction, Flight Control and Basic Science, including prerequisite technologies and without requiring science.
+- Added starter technology unlocking for the complete early progression: Start, Basic Rocketry, Engineering 101, General Rocketry, Stability, Survivability, Advanced Rocketry, General Construction, Flight Control, Basic Science and Aerodynamic Systems (including the stock 1.25 m fairing technology).
 - Added retry and persistence handling so technology unlocking can wait for the career R&D tree to initialize.
 
 ### Interface and fleet
-- Reworked the management window to follow stock KSP styling, with Market, Services, Fleet and Companies sections.
-- Removed the small floating KSE toggle and made the main management window appear directly.
+- Restyled the management panel around the active stock KSP GUI skin and facility-specific sections.
+- Removed the separate floating KSE launcher button; the contextual panel appears automatically while visiting supported facilities.
 - Added Tracking Station support for manually registered spacecraft and their last-known orbital data.
 
 ### Save data and reliability
