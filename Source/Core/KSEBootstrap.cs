@@ -9,6 +9,12 @@ namespace KSE
 
         private void Update()
         {
+            if (HighLogic.CurrentGame != null &&
+                HighLogic.CurrentGame.Mode == Game.Modes.CAREER)
+            {
+                KSEContractRegistrar.TryRegister();
+            }
+
             if (HighLogic.LoadedSceneIsFlight ||
                 HighLogic.LoadedScene == GameScenes.SPACECENTER ||
                 HighLogic.LoadedScene == GameScenes.TRACKSTATION)

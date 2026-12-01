@@ -13,14 +13,16 @@ The current source includes:
 - a scenario module intended for newly created career saves, including the Tracking Station scene;
 - persistent company, spacecraft, market-offer and transaction records;
 - three native KSP commercial contract types for communications, observation and research payload deployment;
-- customer agency definitions so commercial contracts can be attributed to their commissioning companies in Mission Control;
+- explicit runtime registration of K.S.E. contract types with the active stock ContractSystem;
+- registration diagnostics in KSP's Player.log;
+- customer agency definitions intended to attribute contracts to their commissioning companies;
 - native KSP deadlines, advances, completion rewards, reputation rewards and orbit objectives;
 - a compact K.S.E. view in the Tracking Station for spacecraft registered with the mod;
 - last-known body, situation, altitude, apoapsis and periapsis data for registered spacecraft;
 - role assignment for registered spacecraft from the Tracking Station view;
 - a persistent K.S.E. commercial-standing score and a basic monthly competitor-pressure simulation.
 
-Native commercial contracts use KSP's contract framework and are intended to appear in Mission Control alongside stock contracts. Contract generation, agency display, completion and save/load still require testing in the user's KSP 1.12.5 installation.
+Native commercial contracts use KSP's stock ContractSystem and are intended to appear in Mission Control alongside stock contracts. K.S.E. now explicitly adds its contract classes to ContractSystem.ContractTypes when the career contract system is available. The final confirmation remains an in-game test.
 
 ## Important current limitations
 
@@ -56,8 +58,8 @@ The first planned service is satellite communications. The same framework should
 Open PowerShell in the repository folder and set the path to your KSP installation:
 
 ```powershell
-$env:KSP_DIR = "D:\Steam\steamapps\common\Kerbal Space Program"
-.\build.ps1
+$env:KSP_DIR = "D:\\Steam\\steamapps\\common\\Kerbal Space Program"
+.\\build.ps1
 ```
 
 Change the path if KSP is installed elsewhere. The script checks for the required game assemblies, invokes MSBuild and writes the plugin to:
@@ -76,10 +78,20 @@ Copy the GameData/KSE folder into the root of your KSP installation. Use a separ
 
 K.S.E. is designed for careers created with the mod installed from the start. Existing careers are not a supported target. K.S.E.'s own data is stored in a scenario node inside the career save. The current schema is version 3; missing fields from older K.S.E. scenario nodes are initialized with defaults.
 
+## Contract troubleshooting
+
+When entering a career, K.S.E. writes registration messages to KSP's Player.log. Search for:
+
+- `[KSE] Registered native contract type:`
+- `[KSE] Contract type already registered:`
+- `[KSE] Native contracts registered.`
+
+The expected result is three registered or already-registered K.S.E. contract types. If those messages do not appear, the KSE plugin is not reaching the registration step. If they do appear but no offers are visible, the next investigation is contract eligibility, available contract slots and generation failures.
+
 ## Project layout
 
 ```text
-Source/Core/       KSP scenario and plugin startup
+Source/Core/       KSP scenario, plugin startup and native contract registration
 Source/Contracts/  Native KSP commercial contract types and shared helpers
 Source/Data/       Persistent companies, spacecraft, contracts and transactions
 Source/Services/   Market, fleet and reputation logic

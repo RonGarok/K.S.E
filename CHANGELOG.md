@@ -1,16 +1,18 @@
 # Changelog
 
-## Unreleased — native market and fleet milestone
+## Unreleased — contract registration correction
+
+- Added an explicit runtime registration step for all three native K.S.E. contract classes.
+- Registration waits until the active stock ContractSystem and its contract type list are available.
+- Added Player.log diagnostics to distinguish contract registration from later eligibility or offer-generation problems.
+- Updated build configuration, README and troubleshooting notes.
+
+This change addresses the missing Mission Control offers by ensuring K.S.E. contract classes are present in the active ContractSystem.ContractTypes list. It still requires a live KSP 1.12.5 test; source changes alone cannot confirm offer generation.
+
+## Previous unreleased — native market and fleet milestone
 
 - Added native commercial KSP contracts for communications, orbital observation and research-platform deployment.
 - Added customer agencies and assigned them to their corresponding commercial contracts.
-- Expanded contract descriptions, synopses, customer messages, deadlines and native KSP rewards.
-- Added persistent K.S.E. commercial standing, separate from stock KSP reputation.
-- Added a first monthly competitor-pressure simulation and contract-outcome reputation changes.
-- Added Tracking Station scene support and a compact overview for manually registered spacecraft.
-- Added last-known body, situation, altitude, apoapsis and periapsis fields for spacecraft records.
-- Added commercial role editing from the Tracking Station panel.
-- Increased the save schema to version 3 with defaults for newly added fields.
-- Updated the README, design notes and roadmap.
-
-This milestone is source-complete but not yet compiled or validated in a live KSP 1.12.5 installation. The market-offer board remains separate from native contracts; orbital objectives do not yet inspect hardware or require a newly launched vessel.
+- Added persistent K.S.E. commercial standing and competitor pressure.
+- Added Tracking Station support for manually registered spacecraft and their last-known orbital data.
+- Increased the save schema to version 3.
