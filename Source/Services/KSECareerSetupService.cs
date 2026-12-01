@@ -176,6 +176,26 @@ namespace KSE.Services
                 // replaces nodes that already exist in that dictionary.
                 ResearchAndDevelopment.Instance.UnlockProtoTechNode(target);
 
+                // Career settings may require individual part entry purchases.
+                // The starter package promises these technologies and their
+                // parts as a complete unlock, so mark every part in this node
+                // as purchased as well.
+                ProtoTechNode unlockedNode = ResearchAndDevelopment.Instance.GetTechState(techId);
+                if (unlockedNode != null)
+                {
+                    if (unlockedNode.partsPurchased == null)
+                        unlockedNode.partsPurchased = new List<AvailablePart>();
+
+                    foreach (AvailablePart part in PartLoader.LoadedPartsList)
+                    {
+                        if (part != null && part.TechRequired == techId &&
+                            !unlockedNode.partsPurchased.Contains(part))
+                            unlockedNode.partsPurchased.Add(part);
+                    }
+
+                    ResearchAndDevelopment.Instance.SetTechState(techId, unlockedNode);
+                }
+
                 bool unlocked = ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available;
                 if (!unlocked)
                     Debug.LogWarning("[KSE] Starter package could not confirm technology unlock: " + techId);
