@@ -11,8 +11,7 @@ namespace KSE
 {
     public sealed class KSEWindow
     {
-        private Rect rect = new Rect(25f, 70f, 540f, 480f);
-        private bool visible = false;
+        private Rect rect = new Rect(20f, 90f, 470f, 560f);
         private string satelliteName = string.Empty;
         private SatelliteRole selectedRole = SatelliteRole.Communications;
         private Vector2 scroll;
@@ -48,12 +47,11 @@ namespace KSE
                 return;
 
             string facilityLabel = GetFacilityLabel();
-            if (GUI.Button(new Rect(Screen.width - 164f, 48f, 154f, 30f), "KSE  |  " + facilityLabel))
-                visible = !visible;
-
-            if (!visible) return;
-
-            rect = GUI.Window(741203, rect, DrawWindow, "K.S.E.  |  " + facilityLabel);
+            // Contextual panel styled with the active stock KSP skin; no floating launcher.
+            rect.x = Mathf.Clamp(rect.x, 8f, Mathf.Max(8f, Screen.width - rect.width - 8f));
+            rect.y = Mathf.Clamp(rect.y, 48f, Mathf.Max(48f, Screen.height - rect.height - 8f));
+            rect = GUI.Window(741203, rect, DrawWindow,
+                "Kerbal Space Economy — " + facilityLabel, HighLogic.Skin.window);
         }
 
         private void DrawStartupOffer(KSESaveData data)
@@ -64,7 +62,7 @@ namespace KSE
                 560f,
                 360f);
 
-            GUI.Box(box, "K.S.E. — INITIAL PROGRAMME OFFER");
+            GUI.Box(box, "K.S.E. — Offre de démarrage", HighLogic.Skin.window);
 
             GUILayout.BeginArea(new Rect(box.x + 22f, box.y + 42f, box.width - 44f, box.height - 60f));
             GUILayout.Label("Bienvenue dans le marché spatial kerbal.");
@@ -75,15 +73,15 @@ namespace KSE
 
             GUILayout.Space(12f);
             GUILayout.BeginVertical(GUI.skin.box);
-            GUILayout.Label("OFFRE DE LANCEMENT");
-            GUILayout.Label("• 50 000 Funds de financement initial");
-            GUILayout.Label("• Advanced Rocketry, General Construction, Flight Control et Basic Science déverrouillés");
-            GUILayout.Label("• Réputation commerciale K.S.E. : -50");
-            GUILayout.Label("• La réputation KSP est également fixée à -50");
+            GUILayout.Label("Contenu de l'offre");
+            GUILayout.Label("50 000 Funds de financement initial");
+            GUILayout.Label("11 technologies de départ, jusqu'aux premières coiffes de 1,25 m");
+            GUILayout.Label("Réputation commerciale K.S.E. : -50");
+            GUILayout.Label("Réputation KSP : -50");
             GUILayout.EndVertical();
 
             GUILayout.Space(10f);
-            GUILayout.Label("En échange, votre programme commence avec une mauvaise image auprès du marché.");
+            GUILayout.Label("En contrepartie, votre entreprise démarre avec une réputation commerciale faible.");
 
             GUILayout.FlexibleSpace();
             GUILayout.BeginHorizontal();
@@ -159,7 +157,7 @@ namespace KSE
             GUILayout.BeginHorizontal(GUI.skin.box);
             GUILayout.BeginVertical();
             GUILayout.Label("KERBAL SPACE ECONOMY", HighLogic.Skin.label);
-            GUILayout.Label("Commercial operations management");
+            GUILayout.Label("Gestion des opérations commerciales");
             GUILayout.EndVertical();
 
             GUILayout.FlexibleSpace();
@@ -204,14 +202,19 @@ namespace KSE
 
         private void DrawResearch(KSESaveData data)
         {
-            GUILayout.Label("Starter technologies", HighLogic.Skin.label);
-            string[] techIds = { "advRocketry", "generalConstruction", "flightControl", "basicScience" };
+            GUILayout.Label("Technologies de départ", HighLogic.Skin.label);
+            string[] techIds =
+            {
+                "start", "basicRocketry", "engineering101", "generalRocketry",
+                "stability", "survivability", "advRocketry", "generalConstruction",
+                "flightControl", "basicScience", "aerodynamicSystems"
+            };
 
             foreach (string techId in techIds)
             {
                 RDTech.State state = ResearchAndDevelopment.GetTechnologyState(techId);
                 GUILayout.BeginHorizontal(GUI.skin.box);
-                GUILayout.Label(techId);
+                GUILayout.Label(GetTechnologyDisplayName(techId));
                 GUILayout.FlexibleSpace();
                 GUILayout.Label(state.ToString().ToUpperInvariant());
                 GUILayout.EndHorizontal();
@@ -224,6 +227,25 @@ namespace KSE
                 statusMessage = success
                     ? "All KSE starter technologies are available."
                     : "R&D is not ready yet. KSE will retry automatically.";
+            }
+        }
+
+        private static string GetTechnologyDisplayName(string techId)
+        {
+            switch (techId)
+            {
+                case "start": return "Start";
+                case "basicRocketry": return "Basic Rocketry";
+                case "engineering101": return "Engineering 101";
+                case "generalRocketry": return "General Rocketry";
+                case "stability": return "Stability";
+                case "survivability": return "Survivability";
+                case "advRocketry": return "Advanced Rocketry";
+                case "generalConstruction": return "General Construction";
+                case "flightControl": return "Flight Control";
+                case "basicScience": return "Basic Science";
+                case "aerodynamicSystems": return "Aerodynamic Systems (coiffe 1,25 m)";
+                default: return techId;
             }
         }
 
