@@ -10,6 +10,8 @@
 - Expanded the company roster with navigation and lunar infrastructure customers.
 
 ### Contracts and missions
+- Added Mission Control assignment of saved VAB craft designs to accepted K.S.E. contracts, with save-persistent assignments keyed by the unique contract GUID.
+- Added initial hardware checks for transmitter, science instrument and engine requirements before a craft can be assigned.
 - Added native commercial contracts for communications, orbital observation and research-platform deployment.
 - Added relay deployment, Mun and Minmus landing and exploration contracts.
 - Expanded planetary exploration targets to include Duna, Ike and Eve, with checks for the actual target-body orbit.
