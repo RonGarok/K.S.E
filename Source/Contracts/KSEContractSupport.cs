@@ -1,12 +1,11 @@
 using Contracts.Agents;
-using KSE.Data;
 using KSE.Services;
 
 namespace KSE.Contracts
 {
     internal static class KSEContractSupport
     {
-        public static Contracts.Agents.Agent FindAgent(string name)
+        public static Agent FindAgent(string name)
         {
             if (AgentList.Instance == null) return null;
             return AgentList.Instance.GetAgent(name);
