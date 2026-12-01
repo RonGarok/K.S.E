@@ -88,72 +88,72 @@ namespace KSE.Services
             return data.StarterTechnologyUnlocked;
         }
 
-        private static bool UnlockTechAndParents(string techId, ConfigNode[] techNodes, HashSet<string> visited)
+        private static bool UnlockTechAndParents(string techId, ConfigNode[] techNodes, HashSet<string> visiting)
         {
-            if (string.IsNullOrEmpty(techId))
+            if (string.IsNullOrEmpty(techId) || !visiting.Add(techId))
                 return false;
 
-            // A shared prerequisite may be reached through more than one branch.
-            // Treat it as already processed rather than as a failed dependency.
-            if (visited.Contains(techId))
-                return true;
-
-            visited.Add(techId);
-
-            ConfigNode definition = null;
-            foreach (ConfigNode candidate in techNodes)
+            try
             {
-                if (candidate != null && candidate.GetValue("id") == techId)
+                ConfigNode definition = null;
+                foreach (ConfigNode candidate in techNodes)
                 {
-                    definition = candidate;
-                    break;
-                }
-            }
-
-            if (definition == null)
-                return false;
-
-            ConfigNode[] parents = definition.GetNodes("Parent");
-            if (parents != null && parents.Length > 0)
-            {
-                bool anyToUnlock = false;
-                bool.TryParse(definition.GetValue("anyToUnlock"), out anyToUnlock);
-
-                if (anyToUnlock)
-                {
-                    bool parentUnlocked = false;
-                    foreach (ConfigNode parent in parents)
+                    if (candidate != null && candidate.GetValue("id") == techId)
                     {
-                        string parentId = parent.GetValue("parentID");
-                        if (UnlockTechAndParents(parentId, techNodes, visited))
-                        {
-                            parentUnlocked = true;
-                            break;
-                        }
+                        definition = candidate;
+                        break;
                     }
-
-                    if (!parentUnlocked)
-                        return false;
                 }
-                else
+
+                if (definition == null)
+                    return false;
+
+                ConfigNode[] parents = definition.GetNodes("Parent");
+                if (parents != null && parents.Length > 0)
                 {
-                    foreach (ConfigNode parent in parents)
+                    bool anyToUnlock = false;
+                    bool.TryParse(definition.GetValue("anyToUnlock"), out anyToUnlock);
+
+                    if (anyToUnlock)
                     {
-                        string parentId = parent.GetValue("parentID");
-                        if (!UnlockTechAndParents(parentId, techNodes, visited))
+                        bool parentUnlocked = false;
+                        foreach (ConfigNode parent in parents)
+                        {
+                            if (UnlockTechAndParents(parent.GetValue("parentID"), techNodes, visiting))
+                            {
+                                parentUnlocked = true;
+                                break;
+                            }
+                        }
+
+                        if (!parentUnlocked)
                             return false;
                     }
+                    else
+                    {
+                        foreach (ConfigNode parent in parents)
+                        {
+                            if (!UnlockTechAndParents(parent.GetValue("parentID"), techNodes, visiting))
+                                return false;
+                        }
+                    }
                 }
-            }
 
-            if (ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available)
+                if (ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available)
+                {
+                    ProtoTechNode protoNode = ResearchAndDevelopment.Instance.GetTechState(techId);
+                    if (protoNode != null)
+                        ResearchAndDevelopment.Instance.UnlockProtoTechNode(protoNode);
+                }
+
+                return ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available;
+            }
+            finally
             {
-                ProtoTechNode protoNode = ResearchAndDevelopment.Instance.GetTechState(techId);
-                if (protoNode != null)
-                    ResearchAndDevelopment.Instance.UnlockProtoTechNode(protoNode);
+                // This is a recursion stack, not a global visited set:
+                // shared prerequisites must be evaluated for each branch.
+                visiting.Remove(techId);
             }
-
-            return ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available;
         }
     }
 }
