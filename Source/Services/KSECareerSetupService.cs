@@ -1,4 +1,3 @@
-using System;
 using KSE.Data;
 
 namespace KSE.Services
@@ -25,10 +24,10 @@ namespace KSE.Services
             data.PlayerReputation = StarterReputation;
 
             if (Funding.Instance != null)
-                Funding.Instance.AddFunds(StarterFunds, TransactionReasons.None);
+                Funding.Instance.AddFunds((float)StarterFunds, TransactionReasons.None);
 
             if (Reputation.Instance != null)
-                Reputation.Instance.AddReputation((float)(StarterReputation - Reputation.CurrentAmount), TransactionReasons.None);
+                Reputation.Instance.SetReputation((float)StarterReputation, TransactionReasons.None);
 
             UnlockStarterTechnology();
 
