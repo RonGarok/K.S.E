@@ -22,9 +22,13 @@ namespace KSE.Contracts
             SetReputation(2f, -2.5f);
             SetScience(0f);
             agent = KSEContractSupport.FindAgent(Customer);
-            AddParameter(new ReachSituation(
-                Vessel.Situations.ORBITING,
-                "Place an observation spacecraft into orbit around Kerbin"));
+
+            KSEContractSupport.AddOrbitRequirements(
+                this,
+                FlightGlobals.GetHomeBody(),
+                MissionSeed,
+                "Place an observation spacecraft into orbit around Kerbin");
+
             return true;
         }
 
