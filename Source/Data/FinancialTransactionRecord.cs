@@ -10,6 +10,7 @@ namespace KSE.Data
         Maintenance,
         Penalty,
         ServiceRevenue,
+        RecoveryRefund,
         Other
     }
 
