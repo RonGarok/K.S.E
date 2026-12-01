@@ -22,9 +22,13 @@ namespace KSE.Contracts
             SetReputation(1.5f, -2f);
             SetScience(0f);
             agent = KSEContractSupport.FindAgent(Customer);
-            AddParameter(new ReachSituation(
-                Vessel.Situations.ORBITING,
-                "Establish orbit for the research platform"));
+
+            KSEContractSupport.AddOrbitRequirements(
+                this,
+                FlightGlobals.GetHomeBody(),
+                MissionSeed,
+                "Establish orbit for the research platform");
+
             return true;
         }
 
