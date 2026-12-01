@@ -17,6 +17,7 @@ namespace KSE.Data
 
         public double PlayerReputation = 50d;
         public int LastCompetitionDay = -1;
+        public int LastServiceBillingDay = -1;
         public bool StartupChoiceCompleted;
         public bool StarterPackageAccepted;
 
@@ -61,6 +62,7 @@ namespace KSE.Data
             {
                 PlayerReputation = ReadDouble(node, "playerReputation", PlayerReputation);
                 LastCompetitionDay = ReadInt(node, "lastCompetitionDay", LastCompetitionDay);
+                LastServiceBillingDay = ReadInt(node, "lastServiceBillingDay", LastServiceBillingDay);
                 StartupChoiceCompleted = ReadBool(node, "startupChoiceCompleted", false);
                 StarterPackageAccepted = ReadBool(node, "starterPackageAccepted", false);
 
@@ -144,6 +146,7 @@ namespace KSE.Data
             node.AddValue("schema", CurrentSchema);
             node.AddValue("playerReputation", PlayerReputation.ToString("R", CultureInfo.InvariantCulture));
             node.AddValue("lastCompetitionDay", LastCompetitionDay);
+            node.AddValue("lastServiceBillingDay", LastServiceBillingDay);
             node.AddValue("startupChoiceCompleted", StartupChoiceCompleted);
             node.AddValue("starterPackageAccepted", StarterPackageAccepted);
 
