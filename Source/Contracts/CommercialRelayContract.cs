@@ -1,4 +1,3 @@
-using System;
 using Contracts;
 using Contracts.Parameters;
 
@@ -24,9 +23,11 @@ namespace KSE.Contracts
             SetScience(3f);
             agent = KSEContractSupport.FindAgent(Customer);
 
-            AddParameter(new ReachSituation(
-                Vessel.Situations.ORBITING,
-                "Establish an operational relay orbit around Kerbin"));
+            KSEContractSupport.AddOrbitRequirements(
+                this,
+                FlightGlobals.GetHomeBody(),
+                MissionSeed,
+                "Establish an operational relay orbit around Kerbin");
 
             return true;
         }
