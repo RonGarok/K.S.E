@@ -22,10 +22,10 @@ namespace KSE.Contracts
             if (body == null) return false;
 
             SetExpiry(3, 7);
-            SetDeadlineDays(body == Planetarium.FindBodyByName("Mun") ? 60f : 90f);
-            SetFunds(35000f, body == Planetarium.FindBodyByName("Mun") ? 110000f : 160000f, 0f, body);
+            SetDeadlineDays(body == FindBody("Mun") ? 60f : 90f);
+            SetFunds(35000f, body == FindBody("Mun") ? 110000f : 160000f, 0f, body);
             SetReputation(4f, -5f);
-            SetScience(body == Planetarium.FindBodyByName("Mun") ? 10f : 18f, body);
+            SetScience(body == FindBody("Mun") ? 10f : 18f, body);
             agent = KSEContractSupport.FindAgent(Customer);
 
             AddParameter(new ReachSituation(
@@ -80,12 +80,12 @@ namespace KSE.Contracts
             return "The " + Customer + " has closed the failed landing mission.";
         }
 
-        private static CelestialBody GetTargetBody()
+        private CelestialBody GetTargetBody()
         {
             CelestialBody[] candidates =
             {
-                Planetarium.FindBodyByName("Mun"),
-                Planetarium.FindBodyByName("Minmus")
+                FindBody("Mun"),
+                FindBody("Minmus")
             };
 
             return candidates[Math.Abs(MissionSeed) % candidates.Length];
