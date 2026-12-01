@@ -16,7 +16,11 @@ namespace KSE.Services
             "engineering101",
             "generalRocketry",
             "stability",
-            "survivability"
+            "survivability",
+            "advRocketry",
+            "generalConstruction",
+            "flightControl",
+            "basicScience"
         };
 
         public static bool ApplyStarterPackage(KSESaveData data)
