@@ -1,28 +1,38 @@
 # Changelog
 
-## Unreleased — economy and commercial expansion
+## 0.2.0 — Economy, career setup and commercial expansion
 
-- Added a one-time new-career starter package offering 50,000 Funds and early rocket technology in exchange for -50 KSP/KSE reputation.
-- Reworked the management window into a stock-KSP-inspired four-section interface: Market, Services, Fleet and Companies.
-- Added configurable monthly service tariffs and marketing activation for communications, observation, weather, navigation, research and logistics services.
-- Added recurring service revenue to the K.S.E. transaction ledger based on marketed services and operational spacecraft.
-- Added diversified native commercial contracts for relay deployment, Mun/Minmus landing and exploration, and planetary targets including Duna, Ike and Eve.
+### Economy and commercial services
+- Expanded the native K.S.E. market with configurable service tariffs and marketing activation for communications, observation, weather, navigation, research and logistics.
+- Added recurring service revenue based on marketed services and operational spacecraft.
+- Added persistent commercial service records, billing state and financial transactions in the K.S.E. ledger.
+- Added customer agencies, commercial standing and competitor pressure.
 - Expanded the company roster with navigation and lunar infrastructure customers.
 
+### Contracts and missions
+- Added native commercial contracts for communications, orbital observation and research-platform deployment.
+- Added relay deployment, Mun and Minmus landing and exploration contracts.
+- Expanded planetary exploration targets to include Duna, Ike and Eve, with checks for the actual target-body orbit.
+- Registered the native K.S.E. contract types with the active stock ContractSystem once it is initialized.
+- Added runtime diagnostics to help distinguish contract registration issues from contract eligibility or offer-generation issues.
+- Improved KSP body lookup and contract compatibility.
 
-## Unreleased — contract registration correction
+### Career start package
+- Added an optional one-time package for new careers: the career balance is set to 50,000 Funds and reputation to -50.
+- Added starter technology unlocking for Advanced Rocketry, General Construction, Flight Control and Basic Science, including prerequisite technologies and without requiring science.
+- Added retry and persistence handling so technology unlocking can wait for the career R&D tree to initialize.
 
-- Added an explicit runtime registration step for all three native K.S.E. contract classes.
-- Registration waits until the active stock ContractSystem and its contract type list are available.
-- Added Player.log diagnostics to distinguish contract registration from later eligibility or offer-generation problems.
-- Updated build configuration, README and troubleshooting notes.
-
-This change addresses the missing Mission Control offers by ensuring K.S.E. contract classes are present in the active ContractSystem.ContractTypes list. It still requires a live KSP 1.12.5 test; source changes alone cannot confirm offer generation.
-
-## Previous unreleased — native market and fleet milestone
-
-- Added native commercial KSP contracts for communications, orbital observation and research-platform deployment.
-- Added customer agencies and assigned them to their corresponding commercial contracts.
-- Added persistent K.S.E. commercial standing and competitor pressure.
+### Interface and fleet
+- Reworked the management window to follow stock KSP styling, with Market, Services, Fleet and Companies sections.
+- Removed the small floating KSE toggle and made the main management window appear directly.
 - Added Tracking Station support for manually registered spacecraft and their last-known orbital data.
-- Increased the save schema to version 3.
+
+### Save data and reliability
+- Expanded persistent save data for commercial services, startup choices, technology-unlock state and financial transactions.
+- Updated the save schema to version 5.
+- Improved startup initialization and visibility across supported KSP scenes.
+
+## 0.1.0 — Initial native market and fleet milestone
+- Added the initial native commercial market and fleet foundations.
+- Added customer agencies and the first communications, orbital observation and research-platform contract concepts.
+- Added persistent commercial standing, competitor pressure and Tracking Station vessel records.
