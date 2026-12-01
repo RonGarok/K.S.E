@@ -102,6 +102,21 @@ namespace KSE.Contracts
             return candidates[index];
         }
 
+        private static CelestialBody FindBody(string name)
+        {
+            if (FlightGlobals.Bodies == null)
+                return null;
+
+            for (int i = 0; i < FlightGlobals.Bodies.Count; i++)
+            {
+                CelestialBody body = FlightGlobals.Bodies[i];
+                if (body != null && body.bodyName == name)
+                    return body;
+            }
+
+            return null;
+        }
+
         private static float GetAdvance(CelestialBody body)
         {
             return body == null ? 0f : body.bodyName == "Mun" ? 30000f :
