@@ -11,10 +11,12 @@ namespace KSE.Services
 
         private static readonly string[] StarterTechIds =
         {
-            "advRocketry",
-            "generalConstruction",
-            "flightControl",
-            "basicScience"
+            "start",
+            "basicRocketry",
+            "engineering101",
+            "generalRocketry",
+            "stability",
+            "survivability"
         };
 
         public static bool ApplyStarterPackage(KSESaveData data)
