@@ -24,7 +24,10 @@ namespace KSE.Services
             data.PlayerReputation = StarterReputation;
 
             if (Funding.Instance != null)
-                Funding.Instance.AddFunds((float)StarterFunds, TransactionReasons.None);
+            {
+                double currentFunds = Funding.Instance.Funds;
+                Funding.Instance.AddFunds((float)(StarterFunds - currentFunds), TransactionReasons.None);
+            }
 
             if (Reputation.Instance != null)
                 Reputation.Instance.SetReputation((float)StarterReputation, TransactionReasons.None);
