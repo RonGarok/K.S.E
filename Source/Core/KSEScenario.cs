@@ -41,6 +41,7 @@ namespace KSE
 
             Data.EnsureInitialized();
             KSEReputationService.Tick(Data, Planetarium.GetUniversalTime());
+            MarketService.TickServices(Data, Planetarium.GetUniversalTime());
 
             if (Time.frameCount % 60 == 0 &&
                 (HighLogic.LoadedSceneIsFlight || HighLogic.LoadedScene == GameScenes.TRACKSTATION))
