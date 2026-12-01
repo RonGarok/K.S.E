@@ -80,6 +80,21 @@ namespace KSE.Contracts
             return "The " + Customer + " has closed the failed landing mission.";
         }
 
+        private static CelestialBody FindBody(string name)
+        {
+            if (FlightGlobals.Bodies == null)
+                return null;
+
+            for (int i = 0; i < FlightGlobals.Bodies.Count; i++)
+            {
+                CelestialBody body = FlightGlobals.Bodies[i];
+                if (body != null && body.bodyName == name)
+                    return body;
+            }
+
+            return null;
+        }
+
         private CelestialBody GetTargetBody()
         {
             CelestialBody[] candidates =
