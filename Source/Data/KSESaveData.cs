@@ -7,7 +7,7 @@ namespace KSE.Data
 {
     public sealed class KSESaveData
     {
-        public const int CurrentSchema = 4;
+        public const int CurrentSchema = 5;
 
         public readonly List<CompanyRecord> Companies = new List<CompanyRecord>();
         public readonly List<SatelliteRecord> Satellites = new List<SatelliteRecord>();
@@ -20,6 +20,7 @@ namespace KSE.Data
         public int LastServiceBillingDay = -1;
         public bool StartupChoiceCompleted;
         public bool StarterPackageAccepted;
+        public bool StarterTechnologyUnlocked;
 
         public void EnsureInitialized()
         {
@@ -65,6 +66,7 @@ namespace KSE.Data
                 LastServiceBillingDay = ReadInt(node, "lastServiceBillingDay", LastServiceBillingDay);
                 StartupChoiceCompleted = ReadBool(node, "startupChoiceCompleted", false);
                 StarterPackageAccepted = ReadBool(node, "starterPackageAccepted", false);
+                StarterTechnologyUnlocked = ReadBool(node, "starterTechnologyUnlocked", false);
 
                 foreach (ConfigNode item in node.GetNodes("COMPANY"))
                 {
@@ -120,8 +122,8 @@ namespace KSE.Data
                     transaction.Description = Read(item, "description", transaction.Description);
                     transaction.RelatedObjectId = Read(item, "relatedObjectId", transaction.RelatedObjectId);
                     transaction.Type = ReadEnum(item, "type", TransactionType.Other);
-                    transaction.Amount = ReadDouble(item, "amount", transaction.Amount);
-                    transaction.UniversalTime = ReadDouble(item, "universalTime", transaction.UniversalTime);
+                    transaction.Amount = ReadDouble(item, "amount", 0d);
+                    transaction.UniversalTime = ReadDouble(item, "universalTime", 0d);
                     Transactions.Add(transaction);
                 }
 
@@ -149,6 +151,7 @@ namespace KSE.Data
             node.AddValue("lastServiceBillingDay", LastServiceBillingDay);
             node.AddValue("startupChoiceCompleted", StartupChoiceCompleted);
             node.AddValue("starterPackageAccepted", StarterPackageAccepted);
+            node.AddValue("starterTechnologyUnlocked", StarterTechnologyUnlocked);
 
             foreach (CompanyRecord company in Companies)
             {
