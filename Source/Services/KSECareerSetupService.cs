@@ -99,7 +99,16 @@ namespace KSE.Services
             ProtoTechNode[] techs,
             HashSet<string> visiting)
         {
-            if (string.IsNullOrEmpty(techId) || !visiting.Add(techId))
+            if (string.IsNullOrEmpty(techId))
+                return false;
+
+            // The root node ("start") and previously researched nodes are not
+            // necessarily present in the RDNode definitions. Treat them as
+            // satisfied before trying to resolve their configuration.
+            if (ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available)
+                return true;
+
+            if (!visiting.Add(techId))
                 return false;
 
             try
@@ -161,13 +170,17 @@ namespace KSE.Services
                 if (target == null)
                     return false;
 
-                // Update the persistent R&D state directly. This bypasses the
-                // science-cost path used by RDTech.ResearchTech().
-                target.state = RDTech.State.Available;
-                ResearchAndDevelopment.Instance.SetTechState(techId, target);
+                // UnlockProtoTechNode writes the node into R&D's internal
+                // protoTechNodes dictionary and populates partsPurchased when
+                // the difficulty settings require it. SetTechState alone only
+                // replaces nodes that already exist in that dictionary.
                 ResearchAndDevelopment.Instance.UnlockProtoTechNode(target);
 
-                return ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available;
+                bool unlocked = ResearchAndDevelopment.GetTechnologyState(techId) == RDTech.State.Available;
+                if (!unlocked)
+                    Debug.LogWarning("[KSE] Starter package could not confirm technology unlock: " + techId);
+
+                return unlocked;
             }
             finally
             {
