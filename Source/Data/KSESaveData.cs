@@ -7,20 +7,24 @@ namespace KSE.Data
 {
     public sealed class KSESaveData
     {
-        public const int CurrentSchema = 3;
+        public const int CurrentSchema = 4;
 
         public readonly List<CompanyRecord> Companies = new List<CompanyRecord>();
         public readonly List<SatelliteRecord> Satellites = new List<SatelliteRecord>();
         public readonly List<MarketContractRecord> MarketContracts = new List<MarketContractRecord>();
         public readonly List<FinancialTransactionRecord> Transactions = new List<FinancialTransactionRecord>();
+        public readonly List<CommercialServiceRecord> Services = new List<CommercialServiceRecord>();
 
         public double PlayerReputation = 50d;
         public int LastCompetitionDay = -1;
+        public bool StartupChoiceCompleted;
+        public bool StarterPackageAccepted;
 
         public void EnsureInitialized()
         {
             EnsureDefaultCompanies();
             MarketService.EnsureInitialOffers(this);
+            MarketService.EnsureDefaultServices(this);
         }
 
         public void EnsureDefaultCompanies()
@@ -31,11 +35,18 @@ namespace KSE.Data
             Companies.Add(new CompanyRecord("Kerbin Research Bureau", "Research", 1800000d));
             Companies.Add(new CompanyRecord("Orbital Freight Group", "Orbital transport", 3200000d));
             Companies.Add(new CompanyRecord("Kerbin Mapping Office", "Earth observation", 1200000d));
+            Companies.Add(new CompanyRecord("Kerbin Navigation Authority", "Navigation", 2100000d));
+            Companies.Add(new CompanyRecord("Munar Development Consortium", "Lunar infrastructure", 1600000d));
         }
 
         public SatelliteRecord FindSatellite(string vesselId)
         {
             return Satellites.FirstOrDefault(s => s.VesselId == vesselId);
+        }
+
+        public CommercialServiceRecord FindService(string id)
+        {
+            return Services.FirstOrDefault(s => s.Id == id);
         }
 
         public void Load(ConfigNode node)
@@ -44,11 +55,14 @@ namespace KSE.Data
             Satellites.Clear();
             MarketContracts.Clear();
             Transactions.Clear();
+            Services.Clear();
 
             if (node != null)
             {
                 PlayerReputation = ReadDouble(node, "playerReputation", PlayerReputation);
                 LastCompetitionDay = ReadInt(node, "lastCompetitionDay", LastCompetitionDay);
+                StartupChoiceCompleted = ReadBool(node, "startupChoiceCompleted", false);
+                StarterPackageAccepted = ReadBool(node, "starterPackageAccepted", false);
 
                 foreach (ConfigNode item in node.GetNodes("COMPANY"))
                 {
@@ -108,6 +122,18 @@ namespace KSE.Data
                     transaction.UniversalTime = ReadDouble(item, "universalTime", transaction.UniversalTime);
                     Transactions.Add(transaction);
                 }
+
+                foreach (ConfigNode item in node.GetNodes("SERVICE"))
+                {
+                    CommercialServiceRecord service = new CommercialServiceRecord();
+                    service.Id = Read(item, "id", service.Id);
+                    service.Name = Read(item, "name", service.Name);
+                    service.Category = Read(item, "category", service.Category);
+                    service.Description = Read(item, "description", service.Description);
+                    service.PricePerMonth = ReadDouble(item, "pricePerMonth", service.PricePerMonth);
+                    service.Marketed = ReadBool(item, "marketed", false);
+                    Services.Add(service);
+                }
             }
 
             EnsureInitialized();
@@ -118,6 +144,8 @@ namespace KSE.Data
             node.AddValue("schema", CurrentSchema);
             node.AddValue("playerReputation", PlayerReputation.ToString("R", CultureInfo.InvariantCulture));
             node.AddValue("lastCompetitionDay", LastCompetitionDay);
+            node.AddValue("startupChoiceCompleted", StartupChoiceCompleted);
+            node.AddValue("starterPackageAccepted", StarterPackageAccepted);
 
             foreach (CompanyRecord company in Companies)
             {
@@ -172,6 +200,17 @@ namespace KSE.Data
                 item.AddValue("type", transaction.Type.ToString());
                 item.AddValue("amount", transaction.Amount.ToString("R", CultureInfo.InvariantCulture));
                 item.AddValue("universalTime", transaction.UniversalTime.ToString("R", CultureInfo.InvariantCulture));
+            }
+
+            foreach (CommercialServiceRecord service in Services)
+            {
+                ConfigNode item = node.AddNode("SERVICE");
+                item.AddValue("id", service.Id);
+                item.AddValue("name", service.Name);
+                item.AddValue("category", service.Category);
+                item.AddValue("description", service.Description);
+                item.AddValue("pricePerMonth", service.PricePerMonth.ToString("R", CultureInfo.InvariantCulture));
+                item.AddValue("marketed", service.Marketed);
             }
         }
 
