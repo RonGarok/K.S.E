@@ -57,7 +57,7 @@ namespace KSE.Services
         }
 
         // Retried by KSEScenario.Update until KSP has initialized its live tech tree.
-        // RDTech.UnlockTech bypasses the science-cost check used by ResearchTech().
+        // The ProtoTechNode API updates the R&D save state without spending science.
         public static bool TryUnlockStarterTechnology(KSESaveData data)
         {
             if (data == null || !data.StarterPackageAccepted)
