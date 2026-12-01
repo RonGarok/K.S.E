@@ -268,9 +268,9 @@ namespace KSE
                 GUILayout.EndVertical();
             }
 
-            GUILayout.EndScrollView();
-
             DrawContractCraftAssignment(data);
+
+            GUILayout.EndScrollView();
         }
 
         private void DrawContractCraftAssignment(KSESaveData data)
