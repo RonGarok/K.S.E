@@ -4,7 +4,10 @@ using UnityEngine;
 
 namespace KSE
 {
-    [KSPScenario(ScenarioCreationOptions.AddToNewCareerGames, GameScenes.SPACECENTER, GameScenes.FLIGHT, GameScenes.TRACKSTATION)]
+    [KSPScenario(ScenarioCreationOptions.AddToNewCareerGames,
+        GameScenes.SPACECENTER, GameScenes.MISSIONCONTROL, GameScenes.RESEARCH,
+        GameScenes.ADMIN, GameScenes.ASTRONAUTCENTER, GameScenes.TRACKSTATION,
+        GameScenes.FLIGHT, GameScenes.VAB, GameScenes.SPH)]
     public sealed class KSEScenario : ScenarioModule
     {
         public static KSEScenario Instance { get; private set; }
@@ -41,8 +44,8 @@ namespace KSE
 
             Data.EnsureInitialized();
 
-            if (Data.StarterPackageAccepted &&
-                (!Data.StarterTechnologyUnlocked || Time.frameCount % 60 == 0))
+            if (Data.StarterPackageAccepted && !Data.StarterTechnologyUnlocked &&
+                Time.frameCount % 60 == 0)
                 KSECareerSetupService.TryUnlockStarterTechnology(Data);
 
             KSEReputationService.Tick(Data, Planetarium.GetUniversalTime());
@@ -50,9 +53,7 @@ namespace KSE
 
             if (Time.frameCount % 60 == 0 &&
                 (HighLogic.LoadedSceneIsFlight || HighLogic.LoadedScene == GameScenes.TRACKSTATION))
-            {
                 FleetService.Refresh(Data, Planetarium.GetUniversalTime());
-            }
         }
 
         public void EnsureInitialized()
