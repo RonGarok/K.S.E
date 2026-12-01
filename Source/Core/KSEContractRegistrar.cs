@@ -22,12 +22,18 @@ namespace KSE
             if (registeredSystem == system &&
                 ContractSystem.ContractTypes.Contains(typeof(Contracts.CommercialLaunchContract)) &&
                 ContractSystem.ContractTypes.Contains(typeof(Contracts.CommercialObservationContract)) &&
-                ContractSystem.ContractTypes.Contains(typeof(Contracts.CommercialResearchContract)))
+                ContractSystem.ContractTypes.Contains(typeof(Contracts.CommercialResearchContract)) &&
+                ContractSystem.ContractTypes.Contains(typeof(Contracts.CommercialExplorationContract)) &&
+                ContractSystem.ContractTypes.Contains(typeof(Contracts.CommercialLandingContract)) &&
+                ContractSystem.ContractTypes.Contains(typeof(Contracts.CommercialRelayContract)))
                 return;
 
             Register(typeof(Contracts.CommercialLaunchContract));
             Register(typeof(Contracts.CommercialObservationContract));
             Register(typeof(Contracts.CommercialResearchContract));
+            Register(typeof(Contracts.CommercialExplorationContract));
+            Register(typeof(Contracts.CommercialLandingContract));
+            Register(typeof(Contracts.CommercialRelayContract));
 
             registeredSystem = system;
             Debug.Log("[KSE] Native contracts registered. Contract type count: " +
