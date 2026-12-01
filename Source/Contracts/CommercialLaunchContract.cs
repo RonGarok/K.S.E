@@ -3,14 +3,10 @@ using Contracts.Parameters;
 
 namespace KSE.Contracts
 {
-    /// <summary>
-    /// A first native KSP contract used to prove that K.S.E. can participate in
-    /// the stock Mission Control contract flow without removing stock contracts.
-    /// </summary>
+    /// <summary>Commercial launch contract issued by Kerbin Communications.</summary>
     public sealed class CommercialLaunchContract : Contract
     {
-        private const float AdvanceFunds = 5000f;
-        private const float CompletionFunds = 25000f;
+        private const string Customer = "Kerbin Communications";
 
         public override bool MeetRequirements()
         {
@@ -22,14 +18,13 @@ namespace KSE.Contracts
         {
             SetExpiry(2, 5);
             SetDeadlineDays(45f);
-            SetFunds(AdvanceFunds, CompletionFunds, 0f);
-            SetReputation(1f, -1f);
+            SetFunds(5000f, 25000f, 0f);
+            SetReputation(1.5f, -2f);
             SetScience(0f);
-
+            agent = KSEContractSupport.FindAgent(Customer);
             AddParameter(new ReachSituation(
                 Vessel.Situations.ORBITING,
-                "Place a payload into orbit around Kerbin"));
-
+                "Establish a stable orbit around Kerbin"));
             return true;
         }
 
@@ -40,28 +35,37 @@ namespace KSE.Contracts
 
         protected override string GetTitle()
         {
-            return "Commercial launch demonstration";
+            return "Commercial communications payload launch";
         }
 
         protected override string GetDescription()
         {
-            return "A commercial customer wants to demonstrate the delivery of a payload into orbit. " +
-                   "Launch a vessel and establish a stable orbit around Kerbin.";
+            return "Kerbin Communications is expanding its orbital communications network and has commissioned " +
+                   "your space programme to deliver a new payload. Place a spacecraft into a stable orbit around " +
+                   "Kerbin so that the customer can begin commissioning its communications equipment. " +
+                   "The customer will release the completion payment once the orbital deployment objective is met.";
         }
 
         protected override string GetSynopsys()
         {
-            return "Launch a payload into orbit around Kerbin for a commercial customer.";
-        }
-
-        protected override string MessageCompleted()
-        {
-            return "The customer has confirmed that the payload reached orbit. Payment has been issued.";
+            return "Deliver a commercial communications payload to Kerbin orbit for Kerbin Communications.";
         }
 
         protected override string MessageAccepted()
         {
-            return "The customer has approved the launch contract. The advance has been transferred.";
+            return "Kerbin Communications has approved the launch order. The contractual advance has been issued.";
+        }
+
+        protected override string MessageCompleted()
+        {
+            KSEContractSupport.RecordOutcome(Customer, true);
+            return "Kerbin Communications confirms that the payload has reached orbit. The contract is complete.";
+        }
+
+        protected override string MessageFailed()
+        {
+            KSEContractSupport.RecordOutcome(Customer, false);
+            return "Kerbin Communications has recorded the failed deployment and withdrawn its commission.";
         }
     }
 }

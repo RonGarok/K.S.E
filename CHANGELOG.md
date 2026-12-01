@@ -1,10 +1,18 @@
 # Changelog
 
-## Unreleased — native contract prototype
+## Unreleased — contract registration correction
 
-- Added the first native KSP contract type: a commercial payload launch into Kerbin orbit.
-- The contract uses KSP's built-in contract rewards, deadlines and orbit situation parameter.
-- Added the new contract source file to the project build.
-- Updated the README and roadmap to distinguish native KSP contracts from the separate prototype market-offer board.
+- Added an explicit runtime registration step for all three native K.S.E. contract classes.
+- Registration waits until the active stock ContractSystem and its contract type list are available.
+- Added Player.log diagnostics to distinguish contract registration from later eligibility or offer-generation problems.
+- Updated build configuration, README and troubleshooting notes.
 
-The contract source has not yet been compiled or tested in a live career save. Its appearance in Mission Control and its completion behaviour still need in-game verification.
+This change addresses the missing Mission Control offers by ensuring K.S.E. contract classes are present in the active ContractSystem.ContractTypes list. It still requires a live KSP 1.12.5 test; source changes alone cannot confirm offer generation.
+
+## Previous unreleased — native market and fleet milestone
+
+- Added native commercial KSP contracts for communications, orbital observation and research-platform deployment.
+- Added customer agencies and assigned them to their corresponding commercial contracts.
+- Added persistent K.S.E. commercial standing and competitor pressure.
+- Added Tracking Station support for manually registered spacecraft and their last-known orbital data.
+- Increased the save schema to version 3.

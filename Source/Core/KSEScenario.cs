@@ -1,8 +1,10 @@
 using KSE.Data;
+using KSE.Services;
+using UnityEngine;
 
 namespace KSE
 {
-    [KSPScenario(ScenarioCreationOptions.AddToNewCareerGames, GameScenes.SPACECENTER, GameScenes.FLIGHT)]
+    [KSPScenario(ScenarioCreationOptions.AddToNewCareerGames, GameScenes.SPACECENTER, GameScenes.FLIGHT, GameScenes.TRACKSTATION)]
     public sealed class KSEScenario : ScenarioModule
     {
         public static KSEScenario Instance { get; private set; }
@@ -29,6 +31,22 @@ namespace KSE
             if (Data == null) Data = new KSESaveData();
             Data.EnsureInitialized();
             Data.Save(node);
+        }
+
+        public void Update()
+        {
+            if (Data == null || HighLogic.CurrentGame == null ||
+                HighLogic.CurrentGame.Mode != Game.Modes.CAREER)
+                return;
+
+            Data.EnsureInitialized();
+            KSEReputationService.Tick(Data, Planetarium.GetUniversalTime());
+
+            if (Time.frameCount % 60 == 0 &&
+                (HighLogic.LoadedSceneIsFlight || HighLogic.LoadedScene == GameScenes.TRACKSTATION))
+            {
+                FleetService.Refresh(Data, Planetarium.GetUniversalTime());
+            }
         }
 
         public void EnsureInitialized()

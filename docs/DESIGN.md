@@ -6,21 +6,27 @@ K.S.E. changes the career layer around the space programme, rather than replacin
 
 The market is a mix of permanent organisations and generated demand. A few companies should have an identity and a history; the actual work they offer should change as the game develops and as the player supplies services.
 
-## Companies
+## Companies and commercial standing
 
-Companies are persistent save-game records. Each one has a sector, available budget and reputation value. The initial list is deliberately small and generic. Later versions can add demand profiles, preferred orbits, contract types and customer relationships.
+Companies are persistent save-game records. Each one has a sector, available budget and competitive rating. The player's K.S.E. commercial standing is stored separately on a 0–100 scale. It is not the stock KSP reputation currency.
+
+Successful K.S.E. contracts improve the player's commercial standing. Failed contracts reduce it. A basic monthly simulation allows stronger competitors to improve their rating and, when they become sufficiently dominant, gradually erode the player's standing. This is only an initial pressure model; future versions should calculate actual market share, service coverage, customer demand and contract availability.
 
 ## Spacecraft
 
-A spacecraft is tracked on its own record, not just as a member of a constellation. The record is intended to hold its assigned mission, hardware capability, operational state, service capacity and running costs.
+A spacecraft is tracked on its own record, not just as a member of a constellation. The record stores its assigned role, operational state and last known orbit information.
 
-A key rule for the finished design: mission selection happens in the editor, before launch. Launching the craft commits it to that role. A satellite launched for imaging should not become an internet satellite later just because it has an antenna available.
+The current implementation registers a vessel manually from Flight and exposes registered spacecraft in a compact Tracking Station panel. The panel refreshes data when the vessel is available through KSP's loaded vessel list; otherwise it preserves the last known values. It does not replace the stock Tracking Station vessel list.
 
-The current 0.1 foundation only has manual vessel registration. It is a temporary test interface, not the final mission assignment workflow.
+The finished design still aims to select the commercial mission in the editor before launch and lock that role after launch. The current panel allows role changes as a development convenience.
 
 ## Contracts
 
-K.S.E. should add contracts without silently deleting the game's existing generated contracts. The stock contract system remains responsible for its own offers and completion. K.S.E. contracts will be implemented as native KSP contracts where practical, with their own requirements and customer data.
+K.S.E. adds native KSP Contract subclasses, so the commercial missions use the same Mission Control and contract-detail flow as stock missions. Company agencies are declared through KSP agency config nodes and assigned to the contracts.
+
+The current commercial contracts cover basic orbital deployment for communications, observation and research customers. Their objectives currently check orbital situation only. Hardware, vessel launch identity, sensor capability and service-quality checks remain future work.
+
+The separate prototype market-offer records are not yet linked to the native contracts. They must be linked carefully so that the local ledger and KSP's built-in advance/reward handling never pay the same contract twice.
 
 ## Economy
 
@@ -28,4 +34,4 @@ The long-term economy includes one-off contract payments and recurring service i
 
 ## Career saves
 
-The intended supported path is a new career created with K.S.E. installed. The mod is not designed to retrofit a career that has already progressed without it. Save data will be versioned so future releases can migrate K.S.E.'s own records safely.
+The intended supported path is a new career created with K.S.E. installed. The mod is not designed to retrofit a career that has already progressed without it. Save data is versioned; new fields use defaults when loading older K.S.E. scenario nodes.
