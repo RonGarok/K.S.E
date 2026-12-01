@@ -87,15 +87,15 @@ namespace KSE.Contracts
             return "The " + Customer + " has closed the unsuccessful exploration contract.";
         }
 
-        private static CelestialBody GetTargetBody()
+        private CelestialBody GetTargetBody()
         {
             CelestialBody[] candidates =
             {
-                Planetarium.FindBodyByName("Mun"),
-                Planetarium.FindBodyByName("Minmus"),
-                Planetarium.FindBodyByName("Duna"),
-                Planetarium.FindBodyByName("Ike"),
-                Planetarium.FindBodyByName("Eve")
+                FindBody("Mun"),
+                FindBody("Minmus"),
+                FindBody("Duna"),
+                FindBody("Ike"),
+                FindBody("Eve")
             };
 
             int index = Math.Abs(MissionSeed) % candidates.Length;
