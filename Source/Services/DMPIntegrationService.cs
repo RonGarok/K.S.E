@@ -108,7 +108,7 @@ namespace KSE.Services
             string id = Guid.NewGuid().ToString("N");
             // Debit immediately on the sender. DMP relays to all other clients, not back to sender.
             if (science)
-                ResearchAndDevelopment.Instance.AddScience(-amount, TransactionReasons.None);
+                ResearchAndDevelopment.Instance.AddScience((float)-amount, TransactionReasons.None);
             else
                 Funding.Instance.AddFunds(-amount, TransactionReasons.None);
 
@@ -169,6 +169,7 @@ namespace KSE.Services
             node.AddValue("owner", owner);
             node.AddValue("player", localPlayer);
             Enqueue(node);
+            ApplyJoin(data, localPlayer);
             Status = "Demande d'adhésion envoyée.";
             return true;
         }
@@ -186,7 +187,7 @@ namespace KSE.Services
             if (deposit && amount > balance) { Status = "Solde personnel insuffisant."; return false; }
             double pool = science ? data.AllianceScience : data.AllianceFunds;
             if (!deposit && amount > pool) { Status = "Solde de l'alliance insuffisant."; return false; }
-            if (science) ResearchAndDevelopment.Instance.AddScience(deposit ? -amount : amount, TransactionReasons.None);
+            if (science) ResearchAndDevelopment.Instance.AddScience((float)(deposit ? -amount : amount), TransactionReasons.None);
             else Funding.Instance.AddFunds(deposit ? -amount : amount, TransactionReasons.None);
             ConfigNode node = NewMessage("ALLIANCE_BALANCE");
             node.AddValue("owner", data.AllianceOwner);
@@ -227,7 +228,7 @@ namespace KSE.Services
                 if (!double.TryParse(node.GetValue("amount"), NumberStyles.Any, CultureInfo.InvariantCulture, out amount) || amount <= 0d) return;
                 bool science = node.GetValue("science") == "True";
                 if (science && ResearchAndDevelopment.Instance != null)
-                    ResearchAndDevelopment.Instance.AddScience(amount, TransactionReasons.None);
+                    ResearchAndDevelopment.Instance.AddScience((float)amount, TransactionReasons.None);
                 else if (!science && Funding.Instance != null)
                     Funding.Instance.AddFunds(amount, TransactionReasons.None);
                 Status = "Virement reçu de " + node.GetValue("from") + ".";
