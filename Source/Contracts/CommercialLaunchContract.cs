@@ -47,7 +47,8 @@ namespace KSE.Contracts
             return "Kerbin Communications is expanding its orbital communications network and has commissioned " +
                    "your space programme to deliver a new payload. Place a spacecraft into a stable orbit around " +
                    "Kerbin so that the customer can begin commissioning its communications equipment. " +
-                   "The customer will release the completion payment once the orbital deployment objective is met.";
+                   "The assigned VAB design must include a compact transmitter, a deployable solar panel and " +
+                   "at least 50 EC of battery capacity. The requested orbit is specified by the contract altitude parameter.";
         }
 
         protected override string GetSynopsys()
