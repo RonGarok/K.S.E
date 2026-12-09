@@ -46,8 +46,7 @@ namespace KSE.Contracts
         {
             return "The Kerbin Mapping Office is commissioning an orbital observation demonstrator to support " +
                    "future surface-mapping operations. Launch an observation spacecraft and establish an orbit " +
-                   "around Kerbin. This first contract verifies orbital deployment; detailed sensor, image-quality " +
-                   "and coverage requirements will be introduced in a later K.S.E. milestone.";
+                   "around Kerbin. The assigned VAB design must include a science instrument, a compact antenna, a deployable solar panel and at least 50 EC of battery capacity. The requested Kerbin orbit is specified by the contract's altitude parameter.";
         }
 
         protected override string GetSynopsys()
