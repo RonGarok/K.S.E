@@ -60,6 +60,7 @@
     <Compile Include="Source\Services\FleetService.cs" />
     <Compile Include="Source\Services\KSECareerSetupService.cs" />
     <Compile Include="Source\Services\CraftAssignmentService.cs" />
+    <Compile Include="Source\Services\DMPIntegrationService.cs" />
     <Compile Include="Source\UI\KSEWindow.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
