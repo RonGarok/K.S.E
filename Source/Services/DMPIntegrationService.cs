@@ -42,6 +42,7 @@ namespace KSE.Services
         {
             RefreshDmp();
             if (!connected) return;
+            if (KSEScenario.Instance != null) data.LocalAllianceMember = localPlayer;
 
             string[] pending;
             lock (queueLock)
@@ -172,6 +173,32 @@ namespace KSE.Services
             return true;
         }
 
+        public bool DepositAllianceFunds(KSESaveData data, double amount) { return ChangeAllianceBalance(data, amount, false, true); }
+        public bool DepositAllianceScience(KSESaveData data, double amount) { return ChangeAllianceBalance(data, amount, true, true); }
+        public bool WithdrawAllianceFunds(KSESaveData data, double amount) { return ChangeAllianceBalance(data, amount, false, false); }
+        public bool WithdrawAllianceScience(KSESaveData data, double amount) { return ChangeAllianceBalance(data, amount, true, false); }
+
+        private bool ChangeAllianceBalance(KSESaveData data, double amount, bool science, bool deposit)
+        {
+            RefreshDmp();
+            if (!connected || !data.AllianceMembers.Contains(localPlayer) || double.IsNaN(amount) || double.IsInfinity(amount) || amount <= 0d) return false;
+            double balance = science ? (ResearchAndDevelopment.Instance == null ? 0d : ResearchAndDevelopment.Instance.Science) : (Funding.Instance == null ? 0d : Funding.Instance.Funds);
+            if (deposit && amount > balance) { Status = "Solde personnel insuffisant."; return false; }
+            double pool = science ? data.AllianceScience : data.AllianceFunds;
+            if (!deposit && amount > pool) { Status = "Solde de l'alliance insuffisant."; return false; }
+            if (science) ResearchAndDevelopment.Instance.AddScience(deposit ? -amount : amount, TransactionReasons.None);
+            else Funding.Instance.AddFunds(deposit ? -amount : amount, TransactionReasons.None);
+            ConfigNode node = NewMessage("ALLIANCE_BALANCE");
+            node.AddValue("owner", data.AllianceOwner);
+            node.AddValue("player", localPlayer);
+            node.AddValue("science", science);
+            node.AddValue("delta", (deposit ? amount : -amount).ToString("R", CultureInfo.InvariantCulture));
+            Enqueue(node);
+            ApplyBalanceDelta(data, science, deposit ? amount : -amount);
+            Status = deposit ? "Contribution ajoutée à la trésorerie commune." : "Retrait effectué depuis la trésorerie commune.";
+            return true;
+        }
+
         public bool LeaveAlliance(KSESaveData data)
         {
             RefreshDmp();
@@ -229,6 +256,15 @@ namespace KSE.Services
                         data.AllianceMembers.Add(player);
                 }
             }
+            else if (type == "ALLIANCE_BALANCE")
+            {
+                if (data.AllianceOwner == node.GetValue("owner"))
+                {
+                    double delta;
+                    if (double.TryParse(node.GetValue("delta"), NumberStyles.Any, CultureInfo.InvariantCulture, out delta))
+                        ApplyBalanceDelta(data, node.GetValue("science") == "True", delta);
+                }
+            }
             else if (type == "ALLIANCE_LEAVE")
             {
                 if (data.AllianceOwner == node.GetValue("owner"))
@@ -259,6 +295,18 @@ namespace KSE.Services
                 data.AllianceOwner = owner;
                 data.AllianceMembers.Add(owner);
             }
+        }
+
+        private static void ApplyJoin(KSESaveData data, string player)
+        {
+            if (!string.IsNullOrEmpty(player) && !data.AllianceMembers.Contains(player) && data.AllianceMembers.Count < 5)
+                data.AllianceMembers.Add(player);
+        }
+
+        private static void ApplyBalanceDelta(KSESaveData data, bool science, double delta)
+        {
+            if (science) data.AllianceScience = Math.Max(0d, data.AllianceScience + delta);
+            else data.AllianceFunds = Math.Max(0d, data.AllianceFunds + delta);
         }
 
         private static void ApplyLeave(KSESaveData data, string player)
