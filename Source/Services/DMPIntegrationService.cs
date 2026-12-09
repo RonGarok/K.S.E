@@ -322,7 +322,13 @@ namespace KSE.Services
                 if (fundsShare > 0d && Funding.Instance != null)
                     Funding.Instance.AddFunds(fundsShare, TransactionReasons.None);
                 if (scienceShare > 0d && ResearchAndDevelopment.Instance != null)
-                    ResearchAndDevelopment.Instance.AddScience(scienceShare, TransactionReasons.None);
+                    ResearchAndDevelopment.Instance.AddScience((float)scienceShare, TransactionReasons.None);
+                data.AllianceMembers.Clear();
+                data.AllianceName = "";
+                data.AllianceOwner = "";
+                data.AllianceFunds = 0d;
+                data.AllianceScience = 0d;
+                return;
             }
             data.AllianceFunds -= fundsShare;
             data.AllianceScience -= scienceShare;
