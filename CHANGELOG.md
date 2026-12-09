@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — DMP multiplayer economy and alliances
+
+### DarkMultiPlayer integration
+- Added optional reflection-based integration with DarkMultiPlayer's public DMPModInterface; KSE remains loadable without DMP installed.
+- Added player-to-player Funds and Science transfers with unique message IDs and sender-side balance checks.
+- Added economic alliances capped at five members, invitations, membership persistence, shared Funds and Science pools, deposits, withdrawals and departure splitting (half to the departing member, half retained by the alliance).
+- Added a dedicated multiplayer economy panel and a hide/show control for the KSE interface.
+- Bumped the KSE save schema to version 7.
+- Note: DMP relays mod messages between clients but does not provide a server-authoritative economy API for third-party mods. This implementation is cooperative-client synchronization, not cheat-proof banking; simultaneous pool operations and hostile clients require a dedicated DMP server-side plugin to guarantee atomic validation.
+
 ## 0.2.0 — Economy, career setup and commercial expansion
 
 ### Economy and commercial services
