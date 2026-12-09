@@ -11,10 +11,13 @@
 
 ### Contracts and missions
 - Added Mission Control assignment of saved VAB craft designs to accepted K.S.E. contracts, with save-persistent assignments keyed by the unique contract GUID.
-- Added initial hardware checks for transmitter, science instrument and engine requirements before a craft can be assigned.
+- Expanded VAB craft validation for compact transmitters (100 k–5 M antenna power), deployable solar panels, at least 50 EC of battery capacity, science instruments, engines and landing legs.
+- Added hardware diagnostics to contract assignment so missing or oversized equipment is visible before assigning a craft.
+- Added an in-game mission guide covering VAB workflow, satellite equipment, deployment and operational checks.
 - Added native commercial contracts for communications, orbital observation and research-platform deployment.
 - Added relay deployment, Mun and Minmus landing and exploration contracts.
 - Expanded planetary exploration targets to include Duna, Ike and Eve, with checks for the actual target-body orbit.
+- Required every orbital contract to specify a deterministic body-specific altitude envelope, with three possible orbit classes per target.
 - Registered the native K.S.E. contract types with the active stock ContractSystem once it is initialized.
 - Added runtime diagnostics to help distinguish contract registration issues from contract eligibility or offer-generation issues.
 - Improved KSP body lookup and contract compatibility.
