@@ -255,7 +255,7 @@ namespace KSE
             GUILayout.Label("Duna : 45–65 km, 75–100 km ou 115–145 km.");
             GUILayout.Label("Ike : 10–16 km, 20–30 km ou 35–48 km.");
             GUILayout.Label("Eve : 80–110 km, 130–170 km ou 190–230 km.");
-            GUILayout.Label("L'objectif est d'atteindre une orbite stable autour du bon corps, puis de rester dans l'enveloppe demandée.");
+            GUILayout.Label("L'objectif est d'atteindre une orbite autour du bon corps et de valider la plage d'altitude demandée.");
             GUILayout.EndVertical();
 
             GUILayout.BeginVertical(GUI.skin.box);
