@@ -15,6 +15,8 @@ namespace KSE
         private string satelliteName = string.Empty;
         private SatelliteRole selectedRole = SatelliteRole.Communications;
         private Vector2 scroll;
+        private Vector2 documentationScroll;
+        private bool showDocumentation;
         private string statusMessage = "K.S.E. market systems online.";
         private int tab;
         private bool showStartupOffer;
@@ -122,7 +124,20 @@ namespace KSE
 
             DrawHeader(data);
             GUILayout.Space(6f);
+            GUILayout.BeginHorizontal();
             GUILayout.Label(GetFacilityTitle(), HighLogic.Skin.label);
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button(showDocumentation ? "RETOUR" : "GUIDE DE MISSION", GUILayout.Width(135f)))
+                showDocumentation = !showDocumentation;
+            GUILayout.EndHorizontal();
+
+            if (showDocumentation)
+            {
+                DrawDocumentation();
+                GUILayout.Label(statusMessage, GUI.skin.box);
+                GUI.DragWindow();
+                return;
+            }
 
             switch (KSEBootstrap.CurrentFacility)
             {
@@ -198,6 +213,67 @@ namespace KSE
             if (HighLogic.LoadedScene == GameScenes.TRACKSTATION) return "KSE FLEET REGISTER";
             if (HighLogic.LoadedSceneIsFlight) return "KSE ACTIVE VESSEL";
             return "KSE COMPANY DIRECTORY";
+        }
+
+        private void DrawDocumentation()
+        {
+            documentationScroll = GUILayout.BeginScrollView(documentationScroll, GUILayout.Height(440f));
+
+            GUILayout.Label("GUIDE DES MISSIONS COMMERCIALES", HighLogic.Skin.label);
+            GUILayout.Label("Ce guide résume la préparation d'un satellite K.S.E., les contrôles du plan et les orbites recherchées.");
+
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label("1. Préparer et assigner le véhicule", HighLogic.Skin.label);
+            GUILayout.Label("• Acceptez d'abord un contrat K.S.E. dans le Centre de contrôle.");
+            GUILayout.Label("• Ouvrez le VAB, construisez votre lanceur et sauvegardez le plan (.craft).");
+            GUILayout.Label("• Revenez au Centre de contrôle, choisissez ce plan dans la section d'affectation et vérifiez les équipements.");
+            GUILayout.Label("• Une affectation valide confirme le contenu du plan sauvegardé. Elle ne verrouille pas encore le lancement à ce véhicule précis.");
+            GUILayout.EndVertical();
+
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label("2. Équipement conseillé pour un satellite", HighLogic.Skin.label);
+            GUILayout.Label("COMMUNICATION / RELAIS");
+            GUILayout.Label("• Une antenne avec un module ModuleDataTransmitter et une puissance comprise entre 100 k et 5 M.");
+            GUILayout.Label("• Un panneau solaire déployable (ModuleDeployableSolarPanel ou équivalent reconnu).");
+            GUILayout.Label("• Une batterie offrant au moins 50 unités d'ElectricCharge au total.");
+            GUILayout.Label("• Pour un relais, vérifiez que l'antenne est déployée et que le satellite dispose d'une alimentation suffisante.");
+            GUILayout.Space(5f);
+            GUILayout.Label("OBSERVATION / RECHERCHE");
+            GUILayout.Label("• Un instrument scientifique (ModuleScienceExperiment ou laboratoire).");
+            GUILayout.Label("• Antenne, panneau solaire et batterie selon le profil de mission.");
+            GUILayout.Space(5f);
+            GUILayout.Label("EXPLORATION / ATTERRISSAGE");
+            GUILayout.Label("• Au moins un moteur ; les missions d'atterrissage demandent aussi un pied d'atterrissage reconnu.");
+            GUILayout.EndVertical();
+
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label("3. Classes d'orbites contractuelles", HighLogic.Skin.label);
+            GUILayout.Label("Chaque contrat orbital reçoit une plage d'altitude déterministe selon le corps et le profil de mission. La plage exacte est affichée dans les paramètres du contrat KSP.");
+            GUILayout.Label("Kerbin : 80–110 km, 120–160 km ou 180–220 km.");
+            GUILayout.Label("Mun : 12–18 km, 25–35 km ou 45–60 km.");
+            GUILayout.Label("Minmus : 8–12 km, 18–25 km ou 30–40 km.");
+            GUILayout.Label("Duna : 45–65 km, 75–100 km ou 115–145 km.");
+            GUILayout.Label("Ike : 10–16 km, 20–30 km ou 35–48 km.");
+            GUILayout.Label("Eve : 80–110 km, 130–170 km ou 190–230 km.");
+            GUILayout.Label("L'objectif est d'atteindre une orbite stable autour du bon corps, puis de rester dans l'enveloppe demandée.");
+            GUILayout.EndVertical();
+
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label("4. Mise en service en orbite", HighLogic.Skin.label);
+            GUILayout.Label("• Contrôlez le périapside et l'apoapside : une trajectoire suborbitale ne suffit pas.");
+            GUILayout.Label("• Déployez les panneaux et l'antenne après séparation du lanceur.");
+            GUILayout.Label("• Vérifiez l'ElectricCharge et évitez de laisser les instruments consommer toute l'énergie.");
+            GUILayout.Label("• Pour un satellite opérationnel, gardez une alimentation disponible et une antenne active.");
+            GUILayout.EndVertical();
+
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label("5. Ce que K.S.E. contrôle actuellement", HighLogic.Skin.label);
+            GUILayout.Label("Le contrôle du plan VAB lit les modules et les ressources enregistrés dans le fichier .craft : antenne, puissance d'antenne, panneau solaire, capacité de batterie, instrument, moteur et pieds d'atterrissage.");
+            GUILayout.Label("Les paramètres orbitaux sont vérifiés par le système de contrats KSP.");
+            GUILayout.Label("Limites actuelles : l'affectation n'est pas encore reliée à l'identifiant du vaisseau lancé ; K.S.E. ne mesure pas encore en vol la puissance réellement produite, l'état déployé de l'antenne, la couverture réseau ou le niveau de batterie. Un autre vaisseau peut donc encore satisfaire un objectif orbital stock.");
+            GUILayout.EndVertical();
+
+            GUILayout.EndScrollView();
         }
 
         private void DrawResearch(KSESaveData data)
