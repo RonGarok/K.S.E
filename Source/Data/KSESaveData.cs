@@ -7,7 +7,7 @@ namespace KSE.Data
 {
     public sealed class KSESaveData
     {
-        public const int CurrentSchema = 6;
+        public const int CurrentSchema = 7;
 
         public readonly List<CompanyRecord> Companies = new List<CompanyRecord>();
         public readonly List<SatelliteRecord> Satellites = new List<SatelliteRecord>();
@@ -15,6 +15,16 @@ namespace KSE.Data
         public readonly List<FinancialTransactionRecord> Transactions = new List<FinancialTransactionRecord>();
         public readonly List<CommercialServiceRecord> Services = new List<CommercialServiceRecord>();
         public readonly List<CraftAssignmentRecord> CraftAssignments = new List<CraftAssignmentRecord>();
+
+        public string AllianceName = string.Empty;
+        public string AllianceOwner = string.Empty;
+        public readonly List<string> AllianceMembers = new List<string>();
+        public double AllianceFunds;
+        public double AllianceScience;
+        public string PendingAllianceName = string.Empty;
+        public string PendingAllianceOwner = string.Empty;
+        public string PendingAllianceFrom = string.Empty;
+        public string LocalAllianceMember = string.Empty;
 
         public double PlayerReputation = 50d;
         public int LastCompetitionDay = -1;
@@ -60,6 +70,14 @@ namespace KSE.Data
             Transactions.Clear();
             Services.Clear();
             CraftAssignments.Clear();
+            AllianceMembers.Clear();
+            AllianceFunds = 0d;
+            AllianceScience = 0d;
+            AllianceName = string.Empty;
+            AllianceOwner = string.Empty;
+            PendingAllianceName = string.Empty;
+            PendingAllianceOwner = string.Empty;
+            PendingAllianceFrom = string.Empty;
 
             if (node != null)
             {
@@ -69,6 +87,16 @@ namespace KSE.Data
                 StartupChoiceCompleted = ReadBool(node, "startupChoiceCompleted", false);
                 StarterPackageAccepted = ReadBool(node, "starterPackageAccepted", false);
                 StarterTechnologyUnlocked = ReadBool(node, "starterTechnologyUnlocked", false);
+                AllianceName = Read(node, "allianceName", string.Empty);
+                AllianceOwner = Read(node, "allianceOwner", string.Empty);
+                AllianceFunds = ReadDouble(node, "allianceFunds", 0d);
+                AllianceScience = ReadDouble(node, "allianceScience", 0d);
+                foreach (ConfigNode member in node.GetNodes("ALLIANCE_MEMBER"))
+                {
+                    string player = Read(member, "player", string.Empty);
+                    if (!string.IsNullOrEmpty(player) && !AllianceMembers.Contains(player) && AllianceMembers.Count < 5)
+                        AllianceMembers.Add(player);
+                }
 
                 foreach (ConfigNode item in node.GetNodes("COMPANY"))
                 {
@@ -166,6 +194,15 @@ namespace KSE.Data
             node.AddValue("startupChoiceCompleted", StartupChoiceCompleted);
             node.AddValue("starterPackageAccepted", StarterPackageAccepted);
             node.AddValue("starterTechnologyUnlocked", StarterTechnologyUnlocked);
+            node.AddValue("allianceName", AllianceName);
+            node.AddValue("allianceOwner", AllianceOwner);
+            node.AddValue("allianceFunds", AllianceFunds.ToString("R", CultureInfo.InvariantCulture));
+            node.AddValue("allianceScience", AllianceScience.ToString("R", CultureInfo.InvariantCulture));
+            foreach (string player in AllianceMembers)
+            {
+                ConfigNode member = node.AddNode("ALLIANCE_MEMBER");
+                member.AddValue("player", player);
+            }
 
             foreach (CompanyRecord company in Companies)
             {
