@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.IO;
 using System.Collections.Generic;
+using System.Globalization;
 using Contracts;
 using KSE.Data;
 using KSE.Services;
@@ -21,6 +22,11 @@ namespace KSE
         private int tab;
         private bool showStartupOffer;
         private readonly Dictionary<string, int> craftSelections = new Dictionary<string, int>();
+        private bool showDmpEconomy;
+        private bool interfaceVisible = true;
+        private int selectedDmpPlayer;
+        private string transferAmount = "100";
+        private string allianceNameInput = "Nouvelle alliance";
 
         private static readonly string[] Tabs =
         {
@@ -47,6 +53,12 @@ namespace KSE
 
             if (!IsKSEFacilityScene())
                 return;
+
+            if (!interfaceVisible)
+            {
+                if (GUI.Button(new Rect(12f, 50f, 125f, 28f), "AFFICHER KSE")) interfaceVisible = true;
+                return;
+            }
 
             string facilityLabel = GetFacilityLabel();
             // Contextual panel styled with the active stock KSP skin; no floating launcher.
@@ -123,6 +135,18 @@ namespace KSE
             KSESaveData data = scenario.Data;
 
             DrawHeader(data);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(showDmpEconomy ? "RETOUR KSE" : "ÉCONOMIE DMP", GUILayout.Width(130f))) showDmpEconomy = !showDmpEconomy;
+            if (GUILayout.Button("MASQUER KSE", GUILayout.Width(115f))) interfaceVisible = false;
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            if (showDmpEconomy)
+            {
+                DrawDmpEconomy(data);
+                GUILayout.Label(statusMessage, GUI.skin.box);
+                GUI.DragWindow();
+                return;
+            }
             GUILayout.Space(6f);
             GUILayout.BeginHorizontal();
             GUILayout.Label(GetFacilityTitle(), HighLogic.Skin.label);
@@ -274,6 +298,85 @@ namespace KSE
             GUILayout.EndVertical();
 
             GUILayout.EndScrollView();
+        }
+
+        private void DrawDmpEconomy(KSESaveData data)
+        {
+            DMPIntegrationService dmp = DMPIntegrationService.Instance;
+            dmp.Update(data);
+            GUILayout.Label("ÉCONOMIE MULTIJOUEUR — DARKMULTIPLAYER", HighLogic.Skin.label);
+            GUILayout.Label(dmp.Status, GUI.skin.box);
+            if (!dmp.IsAvailable || !dmp.IsConnected)
+            {
+                GUILayout.Label("Connectez-vous à un serveur DMP pour utiliser les virements et alliances.");
+                return;
+            }
+
+            IList<string> players = dmp.Players;
+            List<string> recipients = players.Where(player => player != dmp.LocalPlayer).ToList();
+            GUILayout.Label("Joueur local : " + dmp.LocalPlayer);
+            GUILayout.Label("Joueurs connectés : " + players.Count);
+            GUILayout.Space(5f);
+            GUILayout.Label("VIREMENT", HighLogic.Skin.label);
+            if (recipients.Count > 0)
+            {
+                selectedDmpPlayer = Mathf.Clamp(selectedDmpPlayer, 0, recipients.Count - 1);
+                selectedDmpPlayer = GUILayout.SelectionGrid(selectedDmpPlayer, recipients.ToArray(), 1, GUILayout.Height(Mathf.Min(90f, recipients.Count * 25f)));
+                transferAmount = GUILayout.TextField(transferAmount);
+                double amount;
+                bool validAmount = double.TryParse(transferAmount, NumberStyles.Any, CultureInfo.InvariantCulture, out amount) && amount > 0d;
+                GUILayout.BeginHorizontal();
+                GUI.enabled = validAmount;
+                if (GUILayout.Button("ENVOYER FUNDS")) dmp.TransferFunds(recipients[selectedDmpPlayer], amount);
+                if (GUILayout.Button("ENVOYER SCIENCE")) dmp.TransferScience(recipients[selectedDmpPlayer], amount);
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+            }
+            else GUILayout.Label("Aucun autre joueur connecté.");
+
+            GUILayout.Space(8f);
+            GUILayout.Label("ALLIANCE ÉCONOMIQUE (5 JOUEURS MAXIMUM)", HighLogic.Skin.label);
+            if (data.AllianceMembers.Count == 0)
+            {
+                allianceNameInput = GUILayout.TextField(allianceNameInput);
+                if (GUILayout.Button("CRÉER L'ALLIANCE"))
+                    dmp.CreateAlliance(data, allianceNameInput);
+                if (!string.IsNullOrEmpty(data.PendingAllianceName))
+                {
+                    GUILayout.Label("Invitation : " + data.PendingAllianceName + " — par " + data.PendingAllianceFrom);
+                    if (GUILayout.Button("ACCEPTER L'INVITATION"))
+                        dmp.AcceptAllianceInvite(data, data.PendingAllianceOwner, data.PendingAllianceName);
+                }
+            }
+            else
+            {
+                GUILayout.Label(data.AllianceName + "  |  " + data.AllianceMembers.Count + "/5 membres", HighLogic.Skin.label);
+                foreach (string member in data.AllianceMembers) GUILayout.Label("• " + member);
+                GUILayout.Label("Trésorerie : " + data.AllianceFunds.ToString("N0") + " Funds");
+                GUILayout.Label("Réserve scientifique : " + data.AllianceScience.ToString("N1") + " Science");
+                if (recipients.Count > 0 && data.AllianceMembers.Count < 5)
+                {
+                    selectedDmpPlayer = Mathf.Clamp(selectedDmpPlayer, 0, recipients.Count - 1);
+                    if (GUILayout.Button("INVITER " + recipients[selectedDmpPlayer]))
+                        dmp.InviteToAlliance(data, recipients[selectedDmpPlayer]);
+                }
+                transferAmount = GUILayout.TextField(transferAmount);
+                double poolAmount;
+                bool validPoolAmount = double.TryParse(transferAmount, NumberStyles.Any, CultureInfo.InvariantCulture, out poolAmount) && poolAmount > 0d;
+                GUI.enabled = validPoolAmount;
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("DÉPOSER FUNDS")) dmp.DepositAllianceFunds(data, poolAmount);
+                if (GUILayout.Button("RETIRER FUNDS")) dmp.WithdrawAllianceFunds(data, poolAmount);
+                GUILayout.EndHorizontal();
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("DÉPOSER SCIENCE")) dmp.DepositAllianceScience(data, poolAmount);
+                if (GUILayout.Button("RETIRER SCIENCE")) dmp.WithdrawAllianceScience(data, poolAmount);
+                GUILayout.EndHorizontal();
+                GUI.enabled = true;
+                if (GUILayout.Button("QUITTER L'ALLIANCE"))
+                    dmp.LeaveAlliance(data);
+                GUILayout.Label("En quittant, la moitié de chaque réserve revient au joueur sortant ; l'autre moitié reste à l'alliance.");
+            }
         }
 
         private void DrawResearch(KSESaveData data)
