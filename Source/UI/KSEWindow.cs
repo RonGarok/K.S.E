@@ -217,7 +217,7 @@ namespace KSE
 
         private void DrawDocumentation()
         {
-            documentationScroll = GUILayout.BeginScrollView(documentationScroll, GUILayout.Height(440f));
+            documentationScroll = GUILayout.BeginScrollView(documentationScroll, GUILayout.Height(380f));
 
             GUILayout.Label("GUIDE DES MISSIONS COMMERCIALES", HighLogic.Skin.label);
             GUILayout.Label("Ce guide résume la préparation d'un satellite K.S.E., les contrôles du plan et les orbites recherchées.");
@@ -424,10 +424,19 @@ namespace KSE
                 craftSelections[key] = selected;
 
                 string validation = CraftAssignmentService.ValidateForContract(contract, craft[selected]);
+                GUILayout.Label(
+                    "Antenne : " + (craft[selected].MaximumAntennaPower / 1000000f).ToString("0.##") + " M" +
+                    " | Panneau : " + (craft[selected].HasSolarPanel ? "oui" : "non") +
+                    " | Batterie : " + craft[selected].ElectricChargeCapacity.ToString("0") + " EC");
+                GUILayout.Label(
+                    "Science : " + (craft[selected].HasScienceInstrument ? "oui" : "non") +
+                    " | Moteur : " + (craft[selected].HasEngine ? "oui" : "non") +
+                    " | Pied : " + (craft[selected].HasLandingLeg ? "oui" : "non"));
+
                 if (!string.IsNullOrEmpty(validation))
-                    GUILayout.Label("NON CONFORME : " + validation);
+                    GUILayout.Label("À CORRIGER : " + validation);
                 else
-                    GUILayout.Label("Contrôle matériel K.S.E. : OK");
+                    GUILayout.Label("Contrôle matériel K.S.E. : conforme");
 
                 GUI.enabled = string.IsNullOrEmpty(validation);
                 if (GUILayout.Button(assigned == null ? "ASSIGNER CETTE FUSÉE" : "REMPLACER LA FUSÉE"))
