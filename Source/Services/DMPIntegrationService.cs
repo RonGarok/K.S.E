@@ -169,6 +169,7 @@ namespace KSE.Services
             node.AddValue("owner", owner);
             node.AddValue("player", localPlayer);
             Enqueue(node);
+            ApplyAllianceCreate(data, name, owner);
             ApplyJoin(data, localPlayer);
             Status = "Demande d'adhésion envoyée.";
             return true;
