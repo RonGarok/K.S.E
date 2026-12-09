@@ -46,8 +46,7 @@ namespace KSE.Contracts
         {
             return "The Kerbin Research Bureau is funding a small orbital research platform to validate a new " +
                    "generation of uncrewed experiments. Deliver the platform to a stable orbit around Kerbin. " +
-                   "The present contract covers launch and orbital insertion only; experiment operation and " +
-                   "science-data recovery are not yet simulated by K.S.E.";
+                   "The assigned VAB design must include a science instrument, a compact antenna, a deployable solar panel and at least 50 EC of battery capacity. The requested Kerbin orbit is specified by the contract's altitude parameter. Experiment operation and science-data recovery are not yet simulated by K.S.E.";
         }
 
         protected override string GetSynopsys()
