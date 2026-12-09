@@ -41,6 +41,7 @@ namespace KSE
                 return;
 
             Data.EnsureInitialized();
+            DMPIntegrationService.Instance.Update(Data);
 
             // Reapply periodically even after the save flag is set. This repairs
             // careers created with earlier KSE builds where the flag could be true
