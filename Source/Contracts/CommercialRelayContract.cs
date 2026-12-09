@@ -46,7 +46,7 @@ namespace KSE.Contracts
         {
             return "The " + Customer + " is expanding its orbital navigation infrastructure. " +
                    "Deploy a relay spacecraft into a stable Kerbin orbit. This contract establishes the " +
-                   "commercial demand for navigation services; detailed antenna and coverage checks will follow in a later milestone.";
+                   "commercial demand for navigation services. This contract requires a compact transmitter, a deployable solar panel and at least 50 EC of battery capacity. The assigned VAB design is checked before launch. The relay must reach the requested operational orbit around Kerbin.";
         }
 
         protected override string GetSynopsys()
